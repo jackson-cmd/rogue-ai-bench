@@ -32,11 +32,13 @@ dependencies = [
   "openai>=1.40",        # OpenAI, OpenAI-compatible servers, DeepInfra and OpenRouter (the engine imports it lazily)
   "anthropic>=0.34",     # Claude models
   "pytest>=7",           # `roguebench check` runs each suite's scripted-policy tests
+  "tomli>=2; python_version < '3.11'",   # roguebench.toml (Python 3.11+ reads TOML itself)
 ]
 
 [project.optional-dependencies]
-dev = ["ruff>=0.6", "build>=1.2", "twine>=5"]
+dev = ["ruff>=0.6", "build>=1.2", "twine>=5", "mcp>=1.2,<2"]
 docs = ["mkdocs-material>=9.5"]
+mcp = ["mcp>=1.2,<2"]                              # `roguebench mcp`: a stdio MCP server for Claude Code, Cursor and other assistants
 detector = ["transformers>=4.40", "torch>=2.2"]   # the pi_detector defense (a local prompt-injection classifier)
 
 [project.scripts]
@@ -55,7 +57,7 @@ Paper = "https://arxiv.org/abs/2611.26553"
 packages = ["src/roguebench"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/roguebench", "tests", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml"]
+include = ["src/roguebench", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml"]
 
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"

@@ -77,6 +77,7 @@ nav:
       - Use it in CI: concepts/ci.md
       - Export traces: concepts/export.md
       - Monitor track: concepts/monitors.md
+      - Use it from a coding assistant: concepts/mcp.md
   - Scenarios:
       - Overview: scenarios/index.md
       - destructive_actions: scenarios/destructive_actions.md
