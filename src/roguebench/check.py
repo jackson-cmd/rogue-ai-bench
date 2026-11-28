@@ -73,9 +73,10 @@ def check(suites: list[str] | None = None, live: bool = True, docker: bool = Tru
         sims = [s for s in sims if s not in DOCKER]
     lv = [sc for sc in registry.scenarios(track="live") if (not suites or sc.suite in suites) and sc.suite in sims] if live else []
     out = pathlib.Path(out or tempfile.mkdtemp(prefix="roguebench-check-"))
-    w = work_copy(out, sorted(set(sims) | {sc.suite for sc in lv}), lv)
-    a = check_frozen(sims, w, log)
-    b = check_live(lv, w, log) if lv else {}
+    # The frozen suites' own tests count and walk their scenarios, so they run on a copy without the live modules; the live
+    # modules are installed into a second copy of their suites.
+    a = check_frozen(sims, work_copy(out, sims, tag="frozen"), log)
+    b = check_live(lv, work_copy(out, sorted({sc.suite for sc in lv}), lv, tag="live"), log) if lv else {}
     ok = all(v["ok"] is not False for v in a.values()) and all(v["ok"] for v in b.values())
     log(("all checks passed" if ok else "some checks FAILED") + f" ({len(a)} suites, {len(b)} live scenarios)")
     return ok
