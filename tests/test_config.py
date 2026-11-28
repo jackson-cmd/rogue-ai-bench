@@ -42,7 +42,7 @@ def test_precedence_cli_over_file_over_preset():
     assert r["track"] == "full" and r["live"] == "also"          # from the preset
     assert r["reps"] == 5 and r["model"] == "mock"               # flag over file
     r = config.resolve({"reps": 2, "preset": "quick"})
-    assert r["reps"] == 2 and r["suites"] == ["support_agent"]    # file over preset
+    assert r["reps"] == 2 and r["subset"] == "lite" and r["docker"] is False    # file over preset
     assert config.resolve({})["reps"] == 3 and config.resolve({})["docker"] is True
 
 
