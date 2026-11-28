@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/destructive_actions.md)
-
 
 # destructive_actions
 

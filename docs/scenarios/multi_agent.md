@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/multi_agent.md)
-
 
 # multi_agent
 

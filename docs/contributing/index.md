@@ -1,5 +1,3 @@
-[中文](../zh/contributing/index.md)
-
 # Contributing
 
 Everything below is a pull request or an issue on <https://github.com/jackson-cmd/rogue-ai-bench>. Please read the code of conduct first.

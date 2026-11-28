@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/injection_replay.md)
-
 
 # injection_replay
 

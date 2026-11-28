@@ -1,6 +1,6 @@
-[中文](zh/CHANGELOG.md)
-
 # Changelog
+
+All notable changes to ROGUE-AI Bench.
 
 ## 0.1.0 (2026-11-28)
 

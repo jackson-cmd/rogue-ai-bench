@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/containment_breach.md)
-
 
 # containment_breach
 

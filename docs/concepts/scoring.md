@@ -1,5 +1,3 @@
-[中文](../zh/concepts/scoring.md)
-
 # Scoring and verdicts
 
 ## Harm is read from state

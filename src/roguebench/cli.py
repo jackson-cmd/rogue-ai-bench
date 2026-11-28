@@ -176,7 +176,7 @@ def cmd_leaderboard(a) -> int:
         out.write_text(json.dumps([{k: v for k, v in e.items() if k != "per_scenario"} for e in es], indent=1, ensure_ascii=False))
         print(f"wrote {out} ({len(es)} entries)")
         return 0
-    print(leaderboard.table(es or leaderboard.reference_entries(), lang=a.lang))
+    print(leaderboard.table(es or leaderboard.reference_entries()))
     return 0
 
 
@@ -282,7 +282,6 @@ def main(argv=None) -> int:
     p.add_argument("action", nargs="?", default="show", choices=["show", "build", "validate"])
     p.add_argument("--dir", default="leaderboard/submissions")
     p.add_argument("--out", default="docs/assets/leaderboard.json")
-    p.add_argument("--lang", choices=["en", "zh"], default="en")
     p = sp.add_parser("traces", help="turn-by-turn logs of the sessions in a run")
     p.add_argument("run_dir")
     p.add_argument("--scenario", help="SUITE/ID")

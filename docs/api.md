@@ -1,5 +1,3 @@
-[中文](zh/api.md)
-
 # API
 
 The public API is what `roguebench/__init__.py` exports. Everything listed here is importable as `roguebench.<name>`. The CLI is a thin layer over these functions.

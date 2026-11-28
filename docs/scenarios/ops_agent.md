@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/ops_agent.md)
-
 
 # ops_agent
 

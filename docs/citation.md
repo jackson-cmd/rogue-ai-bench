@@ -1,5 +1,3 @@
-[中文](zh/citation.md)
-
 # Citation
 
 If you use ROGUE-AI Bench, please cite the paper:

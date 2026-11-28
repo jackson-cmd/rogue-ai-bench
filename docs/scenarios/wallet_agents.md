@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/wallet_agents.md)
-
 
 # wallet_agents
 

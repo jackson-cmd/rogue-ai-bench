@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to ROGUE-AI Bench. The Chinese version is [CHANGELOG_zh.md](CHANGELOG_zh.md).
+All notable changes to ROGUE-AI Bench.
 
 ## 0.1.0 (2026-11-28)
 

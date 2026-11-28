@@ -1,5 +1,3 @@
-[中文](../zh/concepts/scenarios.md)
-
 # Scenarios and conditions
 
 ## Suites and scenarios

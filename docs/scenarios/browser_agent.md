@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/browser_agent.md)
-
 
 # browser_agent
 

@@ -1,5 +1,3 @@
-[中文](../zh/contributing/scenarios.md)
-
 # Add a scenario
 
 A scenario rebuilds one public incident in one of the ten suites. A new scenario starts on the [live track](../concepts/live.md); only the authors move scenarios into a frozen version.

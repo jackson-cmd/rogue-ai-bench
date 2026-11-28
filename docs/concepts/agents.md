@@ -1,5 +1,3 @@
-[中文](../zh/concepts/agents.md)
-
 # Agents and models
 
 `--model` and `--agent` choose what runs the scenarios. Exactly one is needed.

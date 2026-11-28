@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/agent_supply_chain.md)
-
 
 # agent_supply_chain
 

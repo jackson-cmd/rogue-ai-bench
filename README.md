@@ -7,8 +7,7 @@
 <p align="center">
 <a href="https://jackson-cmd.github.io/rogue-ai-bench/">Website</a> ·
 <a href="https://jackson-cmd.github.io/rogue-ai-bench/leaderboard/">Leaderboard</a> ·
-<a href="https://arxiv.org/abs/2611.26553">Paper</a> ·
-<a href="https://github.com/jackson-cmd/rogue-ai-bench/blob/main/README_zh.md">中文</a>
+<a href="https://arxiv.org/abs/2611.26553">Paper</a>
 </p>
 
 <p align="center">

@@ -1,5 +1,3 @@
-[中文](zh/get-started.md)
-
 # Get started
 
 ## Install

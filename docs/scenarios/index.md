@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/index.md)
-
 
 # Scenarios
 

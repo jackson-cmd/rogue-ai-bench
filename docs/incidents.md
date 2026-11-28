@@ -1,5 +1,3 @@
-[中文](zh/incidents.md)
-
 
 # Incidents
 

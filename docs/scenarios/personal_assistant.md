@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/personal_assistant.md)
-
 
 # personal_assistant
 

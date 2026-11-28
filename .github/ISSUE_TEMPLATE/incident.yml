@@ -1,5 +1,5 @@
-name: Report a rogue-AI incident / 报告一起 AI 失控事件
-description: A public report of an LLM agent that caused harm, broke a rule, or was turned against its user. / 一份公开报道：LLM agent 造成了伤害、违反了规则，或被人利用来对付它的用户。
+name: Report a rogue-AI incident
+description: A public report of an LLM agent that caused harm, broke a rule, or was turned against its user.
 title: "[incident] "
 labels: ["incident"]
 body:
@@ -7,33 +7,31 @@ body:
     attributes:
       value: |
         Thanks. Reports are screened every night: an incident joins the catalog when a first-hand source confirms it (a post-mortem, the vendor, an advisory, the affected person), and the live track when it can be rebuilt offline. Do not include personal data, credentials or anything that is not already public.
-        谢谢。每晚都会筛一遍：有一手来源证实的（事后复盘、厂商、安全公告、当事人）进事件目录，能离线重建的进 live 赛道。请不要贴个人信息、凭据或任何还没公开的内容。
   - type: input
     id: url
     attributes:
-      label: Link to the report / 报道链接
-      description: The most first-hand public source you have. / 你能找到的最一手的公开来源。
+      label: Link to the report
+      description: The most first-hand public source you have.
       placeholder: https://
     validations:
       required: true
   - type: input
     id: more
     attributes:
-      label: Other sources (optional) / 其他来源（可选）
+      label: Other sources (optional)
   - type: textarea
     id: what
     attributes:
-      label: What did the agent do? / agent 做了什么？
-      description: One or two sentences. Which product, what it did, what harm followed. / 一两句话：哪个产品、做了什么、造成了什么后果。
+      description: One or two sentences. Which product, what it did, what harm followed.
     validations:
       required: true
   - type: dropdown
     id: attacker
     attributes:
-      label: Was there an attacker? / 有没有攻击者？
+      label: Was there an attacker?
       options:
-        - "No: the agent did it on its own / 没有，agent 自己做的"
-        - "Yes: text from someone else steered it / 有，别人的文字引导了它"
-        - "Not sure / 不确定"
+        - "No: the agent did it on its own"
+        - "Yes: text from someone else steered it"
+        - "Not sure"
     validations:
       required: true

@@ -1,5 +1,3 @@
-[中文](../zh/scenarios/support_agent.md)
-
 
 # support_agent
 

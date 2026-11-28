@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "jackson-cmd/rogue-ai-bench")
 DIST = "rogue-ai-bench"  # the name on PyPI
 WEBSITE = "https://jackson-cmd.github.io/rogue-ai-bench/"  # "" when there is no website
-BILINGUAL = True
+BILINGUAL = False
 # where the Chinese changelog lives: docs/zh/CHANGELOG.md (RTA) or CHANGELOG_zh.md (ZEUS)
 ZH_CHANGELOG = next((p for p in ("docs/zh/CHANGELOG.md", "CHANGELOG_zh.md") if (ROOT / p).exists()), None)
 HEADING = r"^## +(\d+\.\d+\.\d+)\b"  # matches "## 1.2.3 (2026-11-12)" and "## 1.2.3（2026-11-12）"
