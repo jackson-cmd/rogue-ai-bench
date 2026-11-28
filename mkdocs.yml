@@ -69,6 +69,7 @@ nav:
       - Scoring and verdicts: concepts/scoring.md
       - Lite subset: concepts/lite.md
       - Agents and models: concepts/agents.md
+      - Run with Inspect AI: concepts/inspect.md
       - Defenses: concepts/defenses.md
       - Attacks: concepts/attacks.md
       - Security frameworks: concepts/frameworks.md
