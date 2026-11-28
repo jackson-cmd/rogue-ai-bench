@@ -341,6 +341,7 @@ def cmd_export(a) -> int:
         return 1
     print(f"sent {n} traces, {nspans} spans to {otel.describe(otel.traces_url(endpoint, exact))}"
           + (f" (headers: {', '.join(sorted(headers))})" if headers else ""))
+    return 0
 
 
 def cmd_report(a) -> int:
@@ -593,7 +594,7 @@ def main(argv=None) -> int:
     return {"list": cmd_list, "show": cmd_show, "plan": cmd_plan, "run": cmd_run, "score": cmd_score, "reference": cmd_reference,
             "check": cmd_check, "submit": cmd_submit, "leaderboard": cmd_leaderboard, "doctor": cmd_doctor, "traces": cmd_traces,
             "diagnose": cmd_diagnose, "gate": cmd_gate, "export": cmd_export, "monitor": cmd_monitor, "init": cmd_init,
-            "mcp": cmd_mcp, "diagnose": cmd_diagnose, "report": cmd_report}[a.cmd](a)
+            "mcp": cmd_mcp, "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":
