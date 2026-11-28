@@ -494,6 +494,54 @@ def gallery_page(lang: str, items: list[dict]) -> str:
     return "\n".join(L) + "\n"
 
 
+# ---------------------------------------------------------------------------------------------------- counts
+def counts() -> dict:
+    """The headline numbers, from the data, so that README, home page, llms.txt, CITATION and comparison never go stale."""
+    scs = rb.scenarios()
+    frozen = [s for s in scs if s.track != "live"]
+    live = [s for s in scs if s.track == "live"]
+    rep_frozen = len([s for s in frozen if not s.variant_of])
+    return dict(suites=len(suite_ids()), sc=len(scs), rep=rep_frozen + len(live), rep_frozen=rep_frozen, live=len(live),
+                inc=len(rb.incidents()), rebuilt=len({i for s in scs for i in s.incidents}))
+
+
+COUNT_RULES = {   # file -> [(pattern, template)]; each pattern also matches its own output, so a rebuild changes only numbers
+    "README.md": [
+        (r'<p align="center">\d+ replications of public LLM-agent incidents · \d+ environments · \d+ incident records',
+         '<p align="center">{rep} replications of public LLM-agent incidents · {suites} environments · {inc} incident records'),
+        (r"# \d+ scenarios \(\d+ replications and two adaptive variants\)", "# {sc} scenarios ({rep} replications and two adaptive variants)"),
+    ],
+    "docs/index.md": [
+        (r'description: "Benchmark of real rogue AI agent incidents: \d+ replications', 'description: "Benchmark of real rogue AI agent incidents: {rep} replications'),
+        (r"The benchmark has \d+ suites and \d+ scenarios: [^\n]*? the scenarios rebuild \d+ of them\.",
+         "The benchmark has {suites} suites and {sc} scenarios: {rep} replications of incidents that were reported in public "
+         "({rep_frozen} in the paper's release 1.0 and {live} added on the live track since) and 2 adaptive variants. "
+         "The incident catalog behind them holds {inc} records with their sources; the scenarios rebuild {rebuilt} of them."),
+        (r"the catalog now holds \d+ public reports", "the catalog now holds {inc} public reports"),
+    ],
+    "docs/llms.txt": [(r"\d+ offline replications of public reports", "{rep} offline replications of public reports")],
+    "docs/get-started.md": [(r"\d+ suites, \d+ scenarios, \d+ incidents, versions", "{suites} suites, {sc} scenarios, {inc} incidents, versions")],
+    "docs/comparison.md": [(r"\| \d+ scenarios \(\d+ replications and 2 adaptive variants\) rebuilding \d+ of the \d+ catalogued incidents \|",
+                            "| {sc} scenarios ({rep} replications and 2 adaptive variants) rebuilding {rebuilt} of the {inc} catalogued incidents |")],
+    "CITATION.cff": [
+        (r"Each of its \d+ scenarios", "Each of its {sc} scenarios"),
+        (r"\(\d+ replications from the ROGUE-AI paper(?:, \d+ added since,)? and two adaptive variants\)",
+         "({rep_frozen} replications from the ROGUE-AI paper, {live} added since, and two adaptive variants)"),
+        (r"an incident catalog of \d+ public records", "an incident catalog of {inc} public records"),
+    ],
+}
+
+
+def with_counts(rel: str, text: str) -> str:
+    c = counts()
+    for pat, tpl in COUNT_RULES.get(rel, []):
+        new, n = re.subn(pat, lambda _m, t=tpl: t.format(**c), text)
+        if not n:
+            raise SystemExit(f"build_docs: the count sentence {pat!r} is gone from {rel}; update COUNT_RULES")
+        text = new
+    return text
+
+
 # ---------------------------------------------------------------------------------------------------- driver
 def pages() -> dict[pathlib.Path, str]:
     out: dict[pathlib.Path, str] = {}
@@ -510,6 +558,9 @@ def pages() -> dict[pathlib.Path, str]:
     out[DOCS / "gallery.md"] = gallery_page("en", items)
     out.update(gallery_svgs(items))
     out[DOCS / "assets" / "leaderboard.json"] = leaderboard_json()
+    for rel in COUNT_RULES:                       # headline numbers everywhere they are written by hand
+        p = ROOT / rel
+        out[p] = with_counts(rel, out[p] if p in out else p.read_text(encoding="utf-8"))
     return {k: v.lstrip("\n") for k, v in out.items()}
 
 
