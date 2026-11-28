@@ -6,7 +6,7 @@
     out = rb.run(rb.RunConfig(model="gpt-5.6-luna", suites=["support_agent"], reps=1))
     print(rb.report(rb.score(out)))
 """
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 from .registry import Scenario, Suite, incidents, reference, scenario, scenarios, suite, suites, versions  # noqa: E402,F401
 from .runner import RunConfig, plan, run  # noqa: E402,F401
