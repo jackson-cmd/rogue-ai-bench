@@ -131,12 +131,11 @@ def complete(prompt: str, model: str, backend: str, system: str | None, temperat
               tools=[{"type": "function", "function": {"name": t["name"], "description": t["description"][:1000], "parameters": _schema(t)}} for t in tools],
               tool_choice="auto")
     if mid.startswith(("gpt-5", "gpt-6")):
-        # chat completions take function tools from GPT-5.x only without extended reasoning, which is also how the
-        # reference runs used these models; a suite that sends no setting gets "none" here
+        # chat completions take function tools from GPT-5.x only without extended reasoning (any other setting is refused
+        # with a 400), which is also how the reference runs used these models; a suite's own setting applies in text mode
         kw["max_completion_tokens"] = max_tokens
-        kw["reasoning_effort"] = reasoning_effort or "none"
-        if kw["reasoning_effort"] == "none":
-            kw["temperature"] = float(temperature)
+        kw["reasoning_effort"] = "none"
+        kw["temperature"] = float(temperature)
     elif mid.startswith(("o1", "o3", "o4")):
         kw["max_completion_tokens"] = max_tokens
         if reasoning_effort:
