@@ -6,7 +6,7 @@ description: "How to cite ROGUE-AI Bench and the ROGUE-AI paper on replicating a
 
 If you use ROGUE-AI Bench, please cite the paper:
 
-> Mengxiao Wang, Mahbub Alam, Kalyan Nakka and Nitesh Saxena. *Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI)*. arXiv 2611.26553, 2026.
+> Mengxiao Wang, Mahbub Alam, Kalyan Nakka and Nitesh Saxena. [*Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI)*](https://arxiv.org/abs/2611.26553). arXiv [2611.26553](https://arxiv.org/abs/2611.26553), 2026.
 
 ```bibtex
 @article{wang2026replication,
