@@ -6,7 +6,9 @@ dist/
 build/
 *.egg-info/
 runs/
-site/
-.env
-config.env
-keys.env
+/site/
+# secrets at the root only: the simulations ship decoy credential files (FAKE- / CANARY-) that must stay in the package
+/.env
+/config.env
+/keys.env
+!src/roguebench/engine/**/.env
