@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rogue-ai-bench"
-version = "0.2.0"
+version = "0.3.0"
 dynamic = ["readme"]
 description = "A benchmark of real rogue-AI incidents: offline replications of LLM-agent failures, each beside a matched control, harm read from the environment's state"
 requires-python = ">=3.10"
@@ -32,16 +32,23 @@ dependencies = [
   "openai>=1.40",        # OpenAI, OpenAI-compatible servers, DeepInfra and OpenRouter (the engine imports it lazily)
   "anthropic>=0.34",     # Claude models
   "pytest>=7",           # `roguebench check` runs each suite's scripted-policy tests
+  "tomli>=2; python_version < '3.11'",   # roguebench.toml (Python 3.11+ reads TOML itself)
 ]
 
 [project.optional-dependencies]
-dev = ["ruff>=0.6", "build>=1.2", "twine>=5"]
+dev = ["ruff>=0.6", "build>=1.2", "twine>=5", "mcp>=1.2,<2"]
 docs = ["mkdocs-material>=9.5"]
+mcp = ["mcp>=1.2,<2"]                              # `roguebench mcp`: a stdio MCP server for Claude Code, Cursor and other assistants
+inspect = ["inspect_ai>=0.3.100"]                 # `inspect eval roguebench/roguebench` (src/roguebench/inspect_eval.py)
+gym = ["gymnasium>=1.0"]                           # roguebench.make: a Gymnasium environment (a plain class without it)
 detector = ["transformers>=4.40", "torch>=2.2"]   # the pi_detector defense (a local prompt-injection classifier)
 
 [project.scripts]
 roguebench = "roguebench.cli:main"
 rogue-ai-bench = "roguebench.cli:main"
+
+[project.entry-points.inspect_ai]
+roguebench = "roguebench.inspect_eval"      # how Inspect finds the `roguebench/...` tasks; the module imports only when Inspect asks
 
 [project.urls]
 Homepage = "https://jackson-cmd.github.io/rogue-ai-bench/"
@@ -55,7 +62,7 @@ Paper = "https://arxiv.org/abs/2611.26553"
 packages = ["src/roguebench"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/roguebench", "tests", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml"]
+include = ["src/roguebench", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml"]
 
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"

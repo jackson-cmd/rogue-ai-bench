@@ -1,17 +1,16 @@
 {
+  // Codespaces and VS Code dev containers. Eight of the ten suites run in this container. destructive_actions and
+  // containment_breach need Docker: add the docker-in-docker feature ("ghcr.io/devcontainers/features/docker-in-docker:2": {})
+  // to "features" if you want them. `roguebench doctor` says whether Docker is available.
   "name": "ROGUE-AI Bench",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12",
-  "postCreateCommand": "pip install -e \".[dev]\"",
-  "forwardPorts": [8501],
-  "portsAttributes": {
-    "8501": { "label": "Web UI", "onAutoForward": "openBrowser" }
-  },
+  "postCreateCommand": "pip install -e \".[dev]\" && roguebench doctor",
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "charliermarsh.ruff"]
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "tamasfe.even-better-toml"]
     },
     "codespaces": {
-      "openFiles": ["README.md"]
+      "openFiles": ["docs/get-started.md", "examples/mini_agent.py"]
     }
   }
 }

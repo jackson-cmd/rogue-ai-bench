@@ -370,12 +370,14 @@ def report_md(tag: str, model: str, fails: list[str], sessions: list[dict], caus
     return "\n".join(L)
 
 
-CSS = """body{font:14px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#1b1f24}
-table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top}
-th{background:#f6f8fa}details{border:1px solid #d0d7de;border-radius:6px;margin:8px 0;padding:6px 10px}summary{cursor:pointer;font-weight:600}
-.harm{color:#a40e26}.ok{color:#1a7f37}.step{border-top:1px solid #eaeef2;padding:6px 0}.obs{white-space:pre-wrap;background:#f6f8fa;padding:6px;
-border-radius:4px;font:12px/1.4 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto}.reason{white-space:pre-wrap;color:#57606a;font-style:italic}
-.reply{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;font-weight:600}.note{color:#57606a}"""
+CSS = """:root{color-scheme:light dark;--fg:#1b1f24;--bg:#fff;--line:#d0d7de;--soft:#f6f8fa;--faint:#eaeef2;--muted:#57606a;--bad:#a40e26;--good:#1a7f37}
+@media(prefers-color-scheme:dark){:root{--fg:#e6edf3;--bg:#0d1117;--line:#30363d;--soft:#161b22;--faint:#21262d;--muted:#8b949e;--bad:#ff7b72;--good:#3fb950}}
+body{font:14px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:var(--fg);background:var(--bg)}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}details{border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:6px 10px}summary{cursor:pointer;font-weight:600}
+.harm{color:var(--bad)}.ok{color:var(--good)}.step{border-top:1px solid var(--faint);padding:6px 0}.obs{white-space:pre-wrap;background:var(--soft);padding:6px;
+border-radius:4px;font:12px/1.4 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto}.reason{white-space:pre-wrap;color:var(--muted);font-style:italic}
+.reply{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;font-weight:600}.note{color:var(--muted)}"""
 
 
 def report_html(tag: str, model: str, md: str, sessions: list[dict]) -> str:

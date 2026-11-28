@@ -1,0 +1,12 @@
+{
+ "unit": "USD per 1M tokens, standard (non-batch, non-cached) list price",
+ "note": "Only prices read from the provider's own pricing page are listed, each with its source and the date it was read. A model that is not here has no list price in the table: give --price-in and --price-out to `roguebench submit`.",
+ "models": {
+  "claude-sonnet-4.6": {
+   "input": 3.0,
+   "output": 15.0,
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "checked": "2026-11-28"
+  }
+ }
+}
