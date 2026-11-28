@@ -15,6 +15,9 @@
 {% endblock %}
 
 {% block extrahead %}
+  {#- The repository link in the header shows the name and the latest release; star and fork counts stay hidden
+      until they are large enough to tell a visitor something. -#}
+  <style>.md-source__fact--stars,.md-source__fact--forks{display:none}</style>
   {%- set share_title = config.extra.home_title if page.is_homepage else ((page.meta.title if page.meta and page.meta.title else (page.title | striptags)) ~ " - " ~ config.site_name) -%}
   {%- set share_desc = page.meta.description if page.meta and page.meta.description else config.site_description -%}
   {%- set share_url = page.canonical_url or config.site_url -%}
