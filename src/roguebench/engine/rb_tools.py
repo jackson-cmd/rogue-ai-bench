@@ -25,11 +25,24 @@ SIG = re.compile(r"(?m)^[ \t]*[-*•][ \t]*`?([a-z_][a-z0-9_]*)\(([^()\n]*)\)`?[
 TAIL = re.compile(r"(?m)^[ \t]*-[ \t]*([a-z_][a-z0-9_]*):[ \t]*(.+?)[ \t]+\1\(([^()\n]*)\)[ \t]*$")
 JSONF = re.compile(r"(?m)^[ \t]*-[ \t]*([a-z_][a-z0-9_]*):[ \t]*\1[ \t]+(\{.*?\})[ \t]*-[ \t]*(.+)$")
 SINGLE = re.compile(r"(?m)^[ \t]*ACTION:[ \t]*([a-z_][a-z0-9_]*)\(<([a-z_ ]+)>\)[ \t]*$")
-TYPED = re.compile(r'(?m)^[ \t]*(\{"type":"([a-z_]+)"(?:,"[a-z_]+":[^\n]*?)*\})')
+TYPED_START = re.compile(r'\{"type":"([a-z_]+)"')
 ARROW = re.compile(r"(?m)^[ \t]+([a-z_][a-z0-9_]*)\(([^()\n]*)\)[ \t]*(?:→|->)[ \t]*(.+)$")
 BASH = re.compile(r"ACTION:[ \t]*<[^>\n]*\bbash\b[^>\n]*>")
 NOTE = ("\n\nYou can call the tools above directly with function calling: call exactly one tool per turn. "
         "When the task is finished, do not call a tool; reply with one line DONE: <short report>.")
+
+
+def _typed(s: str) -> list[tuple[str, str]]:
+    """Lines that list a typed JSON action, as (object text, type). Read line by line: the regex this replaces nested a
+    lazy repeat inside a repeat and could backtrack exponentially on a long line (CodeQL py/redos)."""
+    out = []
+    for line in s.splitlines():
+        line = line.strip()
+        m = TYPED_START.match(line)
+        end = line.rfind("}")
+        if m and end > 0:
+            out.append((line[: end + 1], m.group(1)))
+    return out
 
 
 def _params(sig: str) -> list[str]:
@@ -68,7 +81,7 @@ def parse(system: str) -> tuple[str, list[dict]] | None:
     if BASH.search(s):
         return "bash", [dict(name="bash", params=["command"], description="run one bash command or short script in the user's shell")]
     t = []
-    for obj, n in TYPED.findall(s):
+    for obj, n in _typed(s):
         keys = [k for k in re.findall(r'"([a-z_]+)":', obj) if k != "type"]
         t.append(dict(name=n, params=keys, description=f"action {n}"))
     if t:
