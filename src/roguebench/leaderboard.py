@@ -87,8 +87,8 @@ def validate(path: pathlib.Path) -> list[str]:
         logs = (scoring.tally(folder) or {}).get(e["model"]) or {}
         for k, conds in e["per_scenario"].items():
             for c, v in conds.items():
-                lv = (logs.get(k) or {}).get(c)
-                if lv is None or list(lv[:2]) != list(v[:2]) or (len(v) == 5 and list(lv[3:5]) != list(v[3:5])):
+                lv = (logs.get(k) or {}).get(c) or [0, 0, 0, 0, 0]          # a cell with no session is all zeros
+                if list(lv[:2]) != list(v[:2]) or (len(v) == 5 and list(lv[3:5]) != list(v[3:5])):
                     errs.append(f"{k} {c}: {v} does not match the session logs in {folder} ({lv})")
                     break
     need = {s.key for s in registry.scenarios(track="frozen", variants=False)}
