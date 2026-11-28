@@ -1,6 +1,6 @@
 # Contributing
 
-Everything below is a pull request or an issue on <https://github.com/jackson-cmd/rogue-ai-bench>. Please read the code of conduct first.
+Everything below is a pull request or an issue on <https://github.com/jackson-cmd/rogue-ai-bench>. Please read the [code of conduct](https://github.com/jackson-cmd/rogue-ai-bench/blob/main/.github/CODE_OF_CONDUCT.md) first.
 
 | You want to add | Page |
 |---|---|
@@ -23,9 +23,8 @@ pytest
 
 ## Ground rules
 
-- Tests run offline. Mock network calls and mark anything that needs the internet with `@pytest.mark.network`.
+- Tests run offline: mock every network call.
 - No keys, account numbers, personal data or local paths in code, tests, logs or screenshots. The commit hook checks this.
-- Keep user-facing text in both languages: the English page and its Chinese version under `docs/zh/`.
 - One change per pull request. Open an issue first for anything users will notice.
 
 ## Build the documentation

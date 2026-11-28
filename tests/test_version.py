@@ -1,5 +1,5 @@
 """A release takes the version from pyproject.toml; everything that shows the version has to agree with it, and the
-README must still work on PyPI. Copied from the maintaining-github-repos skill; adjust the names at the top."""
+README must still work on PyPI."""
 
 from __future__ import annotations
 

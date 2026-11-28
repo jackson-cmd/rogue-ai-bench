@@ -1,14 +1,12 @@
-"""Release notes for one version, in both languages, with links that work on the release page.
+"""Release notes for one version, with links that work on the release page.
 
     python scripts/release_notes.py 1.2.3      # the notes for v1.2.3
     python scripts/release_notes.py --version  # the version in pyproject.toml
 
-The release workflow (.github/workflows/release.yml) runs it when a new version reaches main. The notes are:
-a line of links (website, all changes since the previous version), the version's section of CHANGELOG.md, a line
-`---`, the same section of the Chinese changelog, and the install lines. Relative links and pictures in the
-changelogs point into the repository; on a release page they would break, so they become links to the files as
-they were at that version's tag. (ZEUS puts both languages into its notes the same way; set BILINGUAL = False for an
-English-only release with a link to the Chinese changelog, as RTA does.)
+The release workflow (.github/workflows/release.yml) runs it when a new version reaches main. The notes are a line of
+links (website, all changes since the previous version), the version's section of CHANGELOG.md and the install lines.
+Relative links and pictures in the changelog point into the repository; on a release page they would break, so they
+become links to the files as they were at that version's tag.
 """
 
 from __future__ import annotations
@@ -22,9 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "jackson-cmd/rogue-ai-bench")
 DIST = "rogue-ai-bench"  # the name on PyPI
 WEBSITE = "https://jackson-cmd.github.io/rogue-ai-bench/"  # "" when there is no website
-BILINGUAL = False
-# where the Chinese changelog lives: docs/zh/CHANGELOG.md (RTA) or CHANGELOG_zh.md (ZEUS)
-ZH_CHANGELOG = next((p for p in ("docs/zh/CHANGELOG.md", "CHANGELOG_zh.md") if (ROOT / p).exists()), None)
+BILINGUAL = False          # English only
+ZH_CHANGELOG = None
 HEADING = r"^## +(\d+\.\d+\.\d+)\b"  # matches "## 1.2.3 (2026-11-12)" and "## 1.2.3（2026-11-12）"
 
 
@@ -78,12 +75,6 @@ def notes(version: str, root: Path = ROOT, repo: str = REPO) -> str:
         links.append(f"[All changes since v{prev}](https://github.com/{repo}/compare/v{prev}...{tag})")
     parts = [" · ".join(links)] if links else []
     parts.append(absolute_links(changelog_section(version, root), tag, repo))
-    zh = ZH_CHANGELOG if (root / ZH_CHANGELOG if ZH_CHANGELOG else root / "-").exists() else None
-    if BILINGUAL and zh:
-        parts.append("---")
-        parts.append(absolute_links(section(version, zh, root), tag, repo))
-    elif zh:
-        parts.append(f"中文更新记录：[{zh}](https://github.com/{repo}/blob/{tag}/{zh})")
     image = f"ghcr.io/{repo.lower()}"  # image names must be lowercase; metadata-action lowercases, docker pull does not
     parts.append(f"Install this version: `pip install {DIST}=={version}` · Docker: `docker pull {image}:{version}`")
     return "\n\n".join(parts) + "\n"

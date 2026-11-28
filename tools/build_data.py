@@ -60,7 +60,8 @@ def main() -> int:
     for s in bench["sims"]:
         suites.append({"id": s["id"], "name": s["name"], "agent": s["agent"], "harm": s["harm"], "docker": s["id"] in DOCKER})
     # a title on the site is the first line of the scenario module's docstring; take the whole first sentence instead
-    import ast, re as _re
+    import ast
+    import re as _re
     docs = []
     for f in (ENGINE / "sims").rglob("*.py"):
         if "tests" in f.parts:

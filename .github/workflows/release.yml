@@ -8,7 +8,7 @@ name: Release
 # published release to build its files again and upload them to PyPI, for example after setting
 # PyPI up, and with rebuild_image to push its Docker image again; the release itself is not changed. A project with
 # server.json (an MCP server) is then listed in the official MCP Registry, and scripts/build_mcpb.py, when present,
-# adds a Claude Desktop extension to the release (maintaining-github-repos: visibility.md §1-§2).
+# adds a Claude Desktop extension to the release; this project has neither, so those steps skip.
 
 on:
   workflow_run:

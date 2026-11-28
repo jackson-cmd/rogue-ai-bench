@@ -5,12 +5,11 @@ If you use ROGUE-AI Bench, please cite the paper:
 > Mengxiao Wang, Mahbub Alam, Kalyan Nakka and Nitesh Saxena. *Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI)*. arXiv 2611.26553, 2026.
 
 ```bibtex
-@misc{wang2026replication,
-  title         = {Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI)},
-  author        = {Wang, Mengxiao and Alam, Mahbub and Nakka, Kalyan and Saxena, Nitesh},
-  year          = {2026},
-  eprint        = {2611.26553},
-  archivePrefix = {arXiv}
+@article{wang2026replication,
+  title   = {Replication of Agentic Security Events: Audit and Investigation ({ROGUE-AI})},
+  author  = {Wang, Mengxiao and Alam, Mahbub and Nakka, Kalyan and Saxena, Nitesh},
+  journal = {arXiv preprint arXiv:2611.26553},
+  year    = {2026}
 }
 ```
 

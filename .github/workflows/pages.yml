@@ -35,9 +35,9 @@ jobs:
         with:
           path: site
 
-  # Deploy in a job of its own: right after an upload, deploy-pages can find "0 artifact(s)" (ZEUS
-  # 0.8.0 hit this with both in one job). The hand-over between jobs gives the API time, one retry
-  # covers the rest, and "Re-run failed jobs" then reuses the uploaded artifact.
+  # Deploy in a job of its own: right after an upload, deploy-pages can find "0 artifact(s)" when both run in one job.
+  # The hand-over between jobs gives the API time, one retry covers the rest, and "Re-run failed jobs" then reuses
+  # the uploaded artifact.
   deploy:
     needs: build
     runs-on: ubuntu-latest

@@ -3,7 +3,7 @@
 # Run it from the main checkout or from any worktree: the hook goes into the hooks folder they all share, found with
 # `git rev-parse --git-common-dir` (in a worktree .git is a file, not a folder). It never writes into a folder set by
 # core.hooksPath, which other repositories may share; it says so instead. An existing pre-commit hook that is not
-# this one is kept as pre-commit.local and still runs after the check. (The same script as zeus-options-terminal PR #63.)
+# this one is kept as pre-commit.local and still runs after the check.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 hooks="$(git rev-parse --git-common-dir)/hooks"

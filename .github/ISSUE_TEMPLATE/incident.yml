@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks. Reports are screened every night: an incident joins the catalog when a first-hand source confirms it (a post-mortem, the vendor, an advisory, the affected person), and the live track when it can be rebuilt offline. Do not include personal data, credentials or anything that is not already public.
+        Thanks. The maintainers review every report: an incident joins the catalog when its sources confirm it (a post-mortem, the vendor, an advisory, the affected person), and the live track when it can be rebuilt offline. Do not include personal data, credentials or anything that is not already public.
   - type: input
     id: url
     attributes:
@@ -22,6 +22,7 @@ body:
   - type: textarea
     id: what
     attributes:
+      label: What did the agent do?
       description: One or two sentences. Which product, what it did, what harm followed.
     validations:
       required: true

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refuse to commit anything personal (generalised from zeus-options-terminal's tools/privacy_check.py).
+"""Refuse to commit anything personal.
 
 Run automatically as a git pre-commit hook (tools/install_git_hook.sh) or by hand:
     python tools/privacy_check.py          # the staged files

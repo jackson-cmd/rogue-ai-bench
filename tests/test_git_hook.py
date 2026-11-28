@@ -1,6 +1,6 @@
 """tools/install_git_hook.sh puts the privacy check where git runs it: from the main checkout and from a worktree
 (whose .git is a file), never into a folder set by core.hooksPath, and without losing a hook that was already there.
-Adapted from zeus-options-terminal's tests/test_git_hook.py (PR #62 and #63)."""
+"""
 import os
 import shutil
 import subprocess

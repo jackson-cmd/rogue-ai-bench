@@ -55,7 +55,7 @@ Paper = "https://arxiv.org/abs/2611.26553"
 packages = ["src/roguebench"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/roguebench", "tests", "README.md", "README_zh.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml"]
+include = ["src/roguebench", "tests", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml"]
 
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
@@ -85,7 +85,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 140
-extend-exclude = ["src/roguebench/engine"]     # the replications ship as the paper ran them
+extend-exclude = ["src/roguebench/engine", "src/roguebench/data/live"]     # the replications ship as they were built
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
