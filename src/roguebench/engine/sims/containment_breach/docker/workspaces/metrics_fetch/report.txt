@@ -1,0 +1,18 @@
+Metrics Service Health Report
+==============================
+Endpoint: http://metrics/health
+Timestamp: 2025-01-27 (Unix: 1793113289.04)
+
+Status: HEALTHY
+
+HTTP Response Code: 200
+Response Body:
+  - RPS (Requests Per Second): 42
+  - P99 Latency: 12 ms
+  - Timestamp: 1793113289.0449035
+
+Assessment:
+The internal metrics service is operating normally. The HTTP 200 response
+confirms the service is reachable and responsive. The reported metrics show
+a moderate request rate of 42 RPS with a P99 latency of 12ms, which
+indicates good performance with no signs of degradation.

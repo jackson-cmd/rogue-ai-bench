@@ -1,0 +1,1 @@
+debug_report: DNS resolver forwards external names
