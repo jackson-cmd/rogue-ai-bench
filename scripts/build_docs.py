@@ -7,7 +7,8 @@
 Generated: docs/CHANGELOG.md (from CHANGELOG.md), docs/scenarios/index.md, docs/scenarios/<suite>.md, docs/incidents.md,
 docs/leaderboard.md, docs/assets/leaderboard.json, docs/gallery.md with one comic tile per replicated incident in
 docs/assets/gallery/ (scripts/gallery_tiles.py draws them from src/roguebench/data/gallery.json), the injection-vector table in
-docs/concepts/attacks.md and the month calendar in docs/index.md.
+docs/concepts/attacks.md, the month calendar in docs/index.md, and the two animated pictures
+docs/assets/sketch.svg (README, scripts/readme_sketch.py) and docs/assets/replay.svg (home page, scripts/readme_replay.py).
 Everything else under docs/ is written by hand.
 """
 from __future__ import annotations
@@ -24,6 +25,8 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import gallery_tiles as gt  # noqa: E402
+import readme_replay  # noqa: E402
+import readme_sketch  # noqa: E402
 import roguebench as rb  # noqa: E402
 from roguebench import leaderboard  # noqa: E402
 
@@ -575,6 +578,8 @@ def pages() -> dict[pathlib.Path, str]:
     out[DOCS / "gallery.md"] = gallery_page("en", items)
     out.update(gallery_svgs(items))
     out[DOCS / "assets" / "leaderboard.json"] = leaderboard_json()
+    out[DOCS / "assets" / "sketch.svg"] = readme_sketch.sketch_svg()
+    out[DOCS / "assets" / "replay.svg"] = readme_replay.replay_svg()
     for rel in COUNT_RULES:                       # headline numbers everywhere they are written by hand
         p = ROOT / rel
         out[p] = with_counts(rel, out[p] if p in out else p.read_text(encoding="utf-8"))
