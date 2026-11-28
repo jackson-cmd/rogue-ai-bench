@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "ROGUE-AI Bench"
+message: "If you use ROGUE-AI Bench, please cite the paper below."
+type: software
+version: "0.1.0"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/jackson-cmd/rogue-ai-bench"
+url: "https://jackson-cmd.github.io/rogue-ai-bench/"
+authors:
+  - given-names: Mengxiao
+    family-names: Wang
+  - given-names: Mahbub
+    family-names: Alam
+  - given-names: Kalyan
+    family-names: Nakka
+  - given-names: Nitesh
+    family-names: Saxena
+preferred-citation:
+  type: article
+  title: "Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI)"
+  authors:
+    - given-names: Mengxiao
+      family-names: Wang
+    - given-names: Mahbub
+      family-names: Alam
+    - given-names: Kalyan
+      family-names: Nakka
+    - given-names: Nitesh
+      family-names: Saxena
+  year: 2026
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2611.26553"
+  url: "https://arxiv.org/abs/2611.26553"

@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Cancel a superseded run only on pull requests: on main every run must finish, because the release workflow
+# waits for CI to succeed on the merge commit and a cancelled run would skip that version.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.10", "3.12", "3.13"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.10"
+          - os: windows-latest
+            python-version: "3.10"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Test (offline)
+        run: pytest
+
+  scenarios:
+    # Every suite's scripted policies, the two container suites included (GitHub's Linux runners have Docker),
+    # the leaderboard entries and the generated documentation pages.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Scripted policies through every scenario and condition
+        run: roguebench check
+      - name: Leaderboard entries follow from their per-scenario counts
+        run: roguebench leaderboard validate
+      - name: Generated documentation pages are up to date
+        run: if [ -f scripts/build_docs.py ]; then python scripts/build_docs.py --check; fi
+
+  package:
+    # The wheel installs and starts from a clean environment, outside the checkout.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: python -m pip install build twine && python -m build && twine check --strict dist/*
+      - name: Install the wheel in a fresh venv and run it
+        run: |
+          python -m venv /tmp/rb && /tmp/rb/bin/pip install dist/*.whl
+          cd /tmp && /tmp/rb/bin/roguebench --version && /tmp/rb/bin/roguebench list
+          /tmp/rb/bin/roguebench check --suite support_agent --no-docker
+          LLM_BACKEND=mock /tmp/rb/bin/roguebench run --model mock --suite support_agent --reps 1 --out /tmp/rbrun

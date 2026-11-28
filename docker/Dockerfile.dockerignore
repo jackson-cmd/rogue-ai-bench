@@ -1,0 +1,15 @@
+# Only what the build needs goes into the image. A whitelist is safest: start with `*`, then allow what COPY uses.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src
+# never, even inside an allowed folder
+**/.env
+**/*.env
+**/keys.env
+**/*.pem
+**/*.key
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache

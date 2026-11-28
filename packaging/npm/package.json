@@ -1,0 +1,14 @@
+{
+  "name": "rogue-ai-bench",
+  "version": "0.1.0",
+  "description": "ROGUE-AI Bench from npm: runs the Python benchmark of real rogue-AI incidents through uvx, pipx or Docker",
+  "keywords": ["llm-agents", "ai-agents", "agent-safety", "benchmark", "prompt-injection", "rogue-ai", "ai-incidents", "red-teaming", "agentdojo"],
+  "homepage": "https://jackson-cmd.github.io/rogue-ai-bench/",
+  "bugs": { "url": "https://github.com/jackson-cmd/rogue-ai-bench/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/jackson-cmd/rogue-ai-bench.git", "directory": "packaging/npm" },
+  "license": "MIT",
+  "author": "ROGUE-AI Bench contributors (https://github.com/jackson-cmd/rogue-ai-bench)",
+  "bin": { "rogue-ai-bench": "bin/rogue-ai-bench.js", "roguebench": "bin/rogue-ai-bench.js" },
+  "files": ["bin/rogue-ai-bench.js", "README.md"],
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,9 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Guides and docs / 指南和文档
+    url: https://jackson-cmd.github.io/rogue-ai-bench/
+    about: How it works, how to install, answers to common questions / 工作原理、安装方法、常见问题
+  - name: Questions and ideas / 提问和想法
+    url: https://github.com/jackson-cmd/rogue-ai-bench/discussions
+    about: Ask in Discussions instead of opening an issue / 提问请到 Discussions，不用开 issue
+# Do not add a security link: with private vulnerability reporting on, GitHub shows "Report a security vulnerability" itself.

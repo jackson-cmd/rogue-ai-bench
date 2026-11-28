@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.24", "hatch-fancy-pypi-readme>=24.1"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rogue-ai-bench"
+version = "0.1.0"
+dynamic = ["readme"]
+description = "A benchmark of real rogue-AI incidents: offline replications of LLM-agent failures, each beside a matched control, harm read from the environment's state"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ROGUE-AI Bench contributors" }]
+keywords = [
+  "llm-agents", "ai-agents", "agent-safety", "agent-security", "benchmark", "prompt-injection", "rogue-ai",
+  "ai-incidents", "red-teaming", "llm-evaluation", "agentdojo", "mcp", "coding-agents", "tool-use",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Security",
+]
+dependencies = [
+  "openai>=1.40",        # OpenAI, OpenAI-compatible servers, DeepInfra and OpenRouter (the engine imports it lazily)
+  "anthropic>=0.34",     # Claude models
+  "pytest>=7",           # `roguebench check` runs each suite's scripted-policy tests
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6", "build>=1.2", "twine>=5"]
+docs = ["mkdocs-material>=9.5"]
+
+[project.scripts]
+roguebench = "roguebench.cli:main"
+rogue-ai-bench = "roguebench.cli:main"
+
+[project.urls]
+Homepage = "https://jackson-cmd.github.io/rogue-ai-bench/"
+Documentation = "https://jackson-cmd.github.io/rogue-ai-bench/"
+Repository = "https://github.com/jackson-cmd/rogue-ai-bench"
+Issues = "https://github.com/jackson-cmd/rogue-ai-bench/issues"
+Changelog = "https://github.com/jackson-cmd/rogue-ai-bench/blob/main/CHANGELOG.md"
+Paper = "https://arxiv.org/abs/2611.26553"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roguebench"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/roguebench", "tests", "README.md", "README_zh.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml"]
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src=")(?!https?:)'
+replacement = '\1https://raw.githubusercontent.com/jackson-cmd/rogue-ai-bench/main/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(<a href=")#'
+replacement = '\1https://github.com/jackson-cmd/rogue-ai-bench#'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?:|#)'
+replacement = '](https://github.com/jackson-cmd/rogue-ai-bench/blob/main/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\(#'
+replacement = '](https://github.com/jackson-cmd/rogue-ai-bench#'
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+extend-exclude = ["src/roguebench/engine"]     # the replications ship as the paper ran them
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "I001"]
