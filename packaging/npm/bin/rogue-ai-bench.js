@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ROGUE-AI Bench is a Python package. This launcher runs the release with the same version as this npm package,
-// through the first tool it finds: uvx, pipx, or Docker (which also gives the two container suites a Docker host).
+// through the first tool it finds: uvx, pipx, or Docker (the image runs the eight suites that need no Docker).
 "use strict";
 const { spawnSync } = require("node:child_process");
 const { version } = require("../package.json");
