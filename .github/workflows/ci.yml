@@ -39,6 +39,10 @@ jobs:
         run: ruff check .
       - name: Test (offline)
         run: pytest
+      - name: Inspect AI integration
+        # Inspect is optional (the extra), and its install is large: one runner is enough to keep the task working.
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: python -m pip install -e ".[inspect]" && pytest tests/test_inspect.py -q
 
   scenarios:
     # Every suite's scripted policies, the two container suites included (GitHub's Linux runners have Docker),
