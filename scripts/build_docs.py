@@ -163,6 +163,8 @@ def suite_page(lang: str, sid: str) -> str:
     for sc in scs:
         incs = "<br>".join(inc_link(i) for i in sc.incidents) or "-"
         verdict = esc(sc.reference_verdict) if sc.reference_verdict else ("variant" if sc.variant_of else "-")
+        if sc.track == "live" and not sc.reference_verdict:      # live: did a model other than the builder fall for it yet
+            verdict = {"replicated": "reproduced by a model", "replicated-provisional": "not reproduced yet"}.get(sc.status or "", "-")
         title = esc(sc.title)
         if sc.track == "live":
             title += f" (added {sc.added})"
