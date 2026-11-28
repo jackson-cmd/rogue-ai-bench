@@ -42,7 +42,7 @@ def check_live(scs: list, w: pathlib.Path, log=print) -> dict:
     for sc in scs:
         r = subprocess.run([sys.executable, str(w / "tools" / "sim_driver.py"), sc.suite, "fake", sc.id], cwd=w / "sims" / sc.suite,
                            env=env, capture_output=True, text=True, timeout=900)
-        rows = [json.loads(l) for l in r.stdout.splitlines() if l.strip().startswith("{")]
+        rows = [json.loads(ln) for ln in r.stdout.splitlines() if ln.strip().startswith("{")]
         bad = []
         for row in rows:
             if row.get("error"):

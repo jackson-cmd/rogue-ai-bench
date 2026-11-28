@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import collections
 import json
-import os
 import pathlib
 import re
 import sys
@@ -230,7 +229,7 @@ def changelog_page(lang: str) -> str:
     """The site's changelog is the repository's: CHANGELOG.md (English) and CHANGELOG_zh.md (Chinese), without their cross-links."""
     src = ROOT / ("CHANGELOG.md" if lang == "en" else "CHANGELOG_zh.md")
     lines = src.read_text(encoding="utf-8").splitlines()
-    body = [l for l in lines[1:] if "CHANGELOG.md" not in l and "CHANGELOG_zh.md" not in l]
+    body = [ln for ln in lines[1:] if "CHANGELOG.md" not in ln and "CHANGELOG_zh.md" not in ln]
     return header(lang, "CHANGELOG.md") + lines[0] + "\n" + "\n".join(body).strip("\n").join(["\n", "\n"])
 
 
