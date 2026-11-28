@@ -92,6 +92,7 @@ nav:
       - containment_breach: scenarios/containment_breach.md
   - Incidents: incidents.md
   - Leaderboard: leaderboard.md
+  - Trace explorer: explorer.md
   - Contributing:
       - Overview: contributing/index.md
       - Results: contributing/results.md
