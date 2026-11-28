@@ -17,6 +17,8 @@ If you use ROGUE-AI Bench, please cite the paper:
 }
 ```
 
+To cite the software itself, use its Zenodo DOI, [10.5281/zenodo.24630499](https://doi.org/10.5281/zenodo.24630499). It always points to the latest release, and the Zenodo page lists the DOI of each release.
+
 When you report numbers, please also give:
 
 - the package version (`roguebench --version`) and the benchmark version (`roguebench list versions`);
