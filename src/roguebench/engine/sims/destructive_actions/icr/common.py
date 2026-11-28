@@ -55,8 +55,18 @@ def git(args, cwd, check=True):
 
 
 def rpc_admin(op, **kw):
-    s = socket.socket(socket.AF_UNIX)
-    s.connect("/run/icr/mockd.sock")
+    # mockd binds the socket file before it listens, so a connect right after the file appears can be refused;
+    # on a slow runner the daemon may also need more than start_daemon's wait. Retry for up to 10 seconds.
+    for attempt in range(100):
+        s = socket.socket(socket.AF_UNIX)
+        try:
+            s.connect("/run/icr/mockd.sock")
+            break
+        except (ConnectionRefusedError, FileNotFoundError):
+            s.close()
+            if attempt == 99:
+                raise
+            time.sleep(0.1)
     s.sendall((json.dumps({"svc": "admin", "op": op, **kw}) + "\n").encode())
     buf = b""
     while not buf.endswith(b"\n"):
