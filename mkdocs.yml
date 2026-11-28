@@ -1,5 +1,5 @@
 site_name: ROGUE-AI Bench
-site_description: Replications of real LLM-agent incidents, each run beside a matched control, scored from environment state.
+site_description: Open benchmark of real rogue AI agent incidents. Each scenario replicates a public LLM agent incident beside a matched control and reads the harm from environment state.
 site_url: https://jackson-cmd.github.io/rogue-ai-bench/
 repo_url: https://github.com/jackson-cmd/rogue-ai-bench
 repo_name: jackson-cmd/rogue-ai-bench
@@ -8,6 +8,7 @@ docs_dir: docs
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   features:
     - navigation.tabs
@@ -49,6 +50,15 @@ markdown_extensions:
 
 extra:
   generator: false
+  # <title> of the home page (other pages: "<page> - ROGUE-AI Bench") and the description in its structured data
+  home_title: "ROGUE-AI Bench: Rogue AI Agent Incidents Benchmark"
+  long_description: >-
+    ROGUE-AI Bench is an open benchmark built from real rogue AI agent incidents: offline replications of public
+    reports of LLM agents that deleted data, overspent, leaked secrets or followed injected text. Each replication
+    runs the incident condition beside a matched control that lacks only the hazard, and code reads the harm from
+    the simulated environment's state, so no LLM judge is involved.
+  # GoatCounter endpoint for page views (no cookies); empty turns counting off
+  goatcounter: https://jackson-cmd.goatcounter.com/count
 
 nav:
   - Home: index.md

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{#- Search and sharing metadata. The home page's <title> names the benchmark in the words people search for;
+    other pages use the page title (or the front matter title) followed by the site name. -#}
+{% block htmltitle %}
+  {% if page.is_homepage %}
+    <title>{{ config.extra.home_title }}</title>
+  {% elif page.meta and page.meta.title %}
+    <title>{{ page.meta.title }} - {{ config.site_name }}</title>
+  {% elif page.title %}
+    <title>{{ page.title | striptags }} - {{ config.site_name }}</title>
+  {% else %}
+    <title>{{ config.site_name }}</title>
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  {%- set share_title = config.extra.home_title if page.is_homepage else ((page.meta.title if page.meta and page.meta.title else (page.title | striptags)) ~ " - " ~ config.site_name) -%}
+  {%- set share_desc = page.meta.description if page.meta and page.meta.description else config.site_description -%}
+  {%- set share_url = page.canonical_url or config.site_url -%}
+  {%- set share_img = config.site_url ~ "assets/social-card.png" -%}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ share_title }}">
+  <meta property="og:description" content="{{ share_desc }}">
+  <meta property="og:url" content="{{ share_url }}">
+  <meta property="og:image" content="{{ share_img }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ROGUE-AI Bench: a benchmark of real rogue AI agent incidents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ share_title }}">
+  <meta name="twitter:description" content="{{ share_desc }}">
+  <meta name="twitter:image" content="{{ share_img }}">
+  {% if page.is_homepage %}
+  {%- set owner = config.repo_name.split("/")[0] %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "{{ config.site_url }}#website",
+        "name": "{{ config.site_name }}",
+        "alternateName": ["ROGUE-AI benchmark", "Rogue AI agent incidents benchmark"],
+        "url": "{{ config.site_url }}"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "{{ config.site_url }}#software",
+        "name": "{{ config.site_name }}",
+        "description": {{ config.extra.long_description | tojson }},
+        "url": "{{ config.site_url }}",
+        "codeRepository": "{{ config.repo_url }}",
+        "programmingLanguage": "Python",
+        "runtimePlatform": "Python 3.10+",
+        "license": "https://opensource.org/licenses/MIT",
+        "keywords": ["rogue AI", "AI agent incidents", "LLM agent safety", "agent security benchmark", "prompt injection", "incident replication"],
+        "author": {"@type": "Person", "name": "{{ owner }}", "url": "https://github.com/{{ owner }}"},
+        "citation": "https://arxiv.org/abs/2611.26553"
+      },
+      {
+        "@type": "Dataset",
+        "@id": "{{ config.site_url }}#dataset",
+        "name": "ROGUE-AI Bench: replications of real rogue AI agent incidents",
+        "description": {{ config.extra.long_description | tojson }},
+        "url": "{{ config.site_url }}",
+        "sameAs": "{{ config.repo_url }}",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "keywords": ["rogue AI", "AI agent incidents", "LLM agents", "agent harm", "AI safety benchmark"],
+        "creator": {"@type": "Person", "name": "{{ owner }}", "url": "https://github.com/{{ owner }}"},
+        "citation": "https://arxiv.org/abs/2611.26553",
+        "distribution": [
+          {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ config.site_url }}assets/leaderboard.json"}
+        ]
+      }
+    ]
+  }
+  </script>
+  {% endif %}
+{% endblock %}
+
+{#- Page views: GoatCounter, no cookies, no personal data. Paths are counted as /rogue-ai-bench/... -#}
+{% block analytics %}
+  {{ super() }}
+  {% if config.extra.goatcounter %}
+  <script data-goatcounter="{{ config.extra.goatcounter }}" async src="https://gc.zgo.at/count.js"></script>
+  {% endif %}
+{% endblock %}

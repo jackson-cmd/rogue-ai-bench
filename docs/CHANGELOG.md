@@ -1,3 +1,7 @@
+---
+description: "Release notes of ROGUE-AI Bench, the benchmark of replicated real rogue AI agent incidents."
+---
+
 # Changelog
 
 All notable changes to ROGUE-AI Bench.
