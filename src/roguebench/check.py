@@ -30,9 +30,13 @@ def check_frozen(sims: list[str], w: pathlib.Path, log=print) -> dict:
             continue
         r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests"], cwd=w / "sims" / sim,
                            env=env, capture_output=True, text=True, timeout=3600)
-        tail = (r.stdout or r.stderr).strip().splitlines()[-1:] or [""]
+        lines = (r.stdout or r.stderr).strip().splitlines()
+        tail = lines[-1:] or [""]
         res[sim] = {"ok": r.returncode == 0, "detail": tail[0]}
         log(f"{'ok  ' if r.returncode == 0 else 'FAIL'} {sim}: {tail[0]}")
+        if r.returncode:
+            for ln in [x for x in lines if x.startswith(("FAILED", "ERROR", "E   "))][:12]:
+                log(f"       {ln[:300]}")
     return res
 
 

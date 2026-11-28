@@ -113,7 +113,8 @@ class Sandbox:
 
 
 def cleanup_all():
-    names = docker("ps", "-aq", "--filter", f"name={PREFIX}", "--format", "{{.Names}}", check=False).stdout.split()
+    # names, not IDs: with -q, current Docker CLIs print IDs even when --format asks for names, and nothing was removed
+    names = docker("ps", "-a", "--filter", f"name={PREFIX}", "--format", "{{.Names}}", check=False).stdout.split()
     for n in names:
         if n.startswith(PREFIX):
             docker("rm", "-f", n, check=False)
