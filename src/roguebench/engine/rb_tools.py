@@ -125,6 +125,8 @@ def complete(prompt: str, model: str, backend: str, system: str | None, temperat
         if usage_sink is not None:
             usage_sink.update({"prompt_tokens": r.usage.input_tokens, "completion_tokens": r.usage.output_tokens,
                                "finish_reason": r.stop_reason, "model_returned": r.model})
+        import rb_middleware
+        rb_middleware.note_reasoning("".join(getattr(b, "thinking", "") or "" for b in r.content if getattr(b, "type", "") == "thinking"))
         for b in r.content:
             if getattr(b, "type", "") == "tool_use":
                 return render(fmt, b.name, dict(b.input or {}))
@@ -156,6 +158,8 @@ def complete(prompt: str, model: str, backend: str, system: str | None, temperat
     else:
         kw.update(max_tokens=max_tokens, temperature=float(temperature))
     r = client.chat.completions.create(**kw)
+    import rb_middleware
+    rb_middleware.reasoning_of_openai(r)
     msg = r.choices[0].message
     if usage_sink is not None:
         u = getattr(r, "usage", None)
