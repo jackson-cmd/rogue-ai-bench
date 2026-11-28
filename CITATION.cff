@@ -17,7 +17,7 @@ keywords:
   - benchmark
   - prompt-injection
   - rogue-ai
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-11-28"
 license: MIT
 doi: "10.5281/zenodo.24630499"
