@@ -74,6 +74,7 @@ nav:
       - Live track: concepts/live.md
       - Diagnose a model: concepts/diagnose.md
       - Use it in CI: concepts/ci.md
+      - Export traces: concepts/export.md
   - Scenarios:
       - Overview: scenarios/index.md
       - destructive_actions: scenarios/destructive_actions.md
