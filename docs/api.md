@@ -15,7 +15,7 @@ out = rb.run(rb.RunConfig(model="gpt-5.6-luna", suites=["support_agent"], reps=1
 print(rb.report(rb.score(out)))
 ```
 
-`rb.__version__` is the package version. The package is at version 0.1.0 and the API may still change before 1.0.
+`rb.__version__` is the package version. The package is at version 0.1.1 and the API may still change before 1.0.
 
 ## Registry
 

@@ -2,6 +2,13 @@
 
 All notable changes to ROGUE-AI Bench.
 
+## 0.1.1 (2026-11-28)
+
+- **`roguebench check`**: with live scenarios installed, the frozen suites' own tests ran on the copy that also held the live modules and failed where a test counts its scenarios (`wallet_agents`: 11 != 10). The frozen suites are now tested on a copy without live modules, and the live modules are checked in a second copy.
+- **Dataset**: the scenarios, the incident catalog, the reference results per scenario, model and condition, and the reference session logs are on Hugging Face as [jacksonwangpro1/rogue-ai-bench](https://huggingface.co/datasets/jacksonwangpro1/rogue-ai-bench), linked to the paper.
+- **Citable releases**: from this version on, every GitHub release is archived on Zenodo with a DOI; `CITATION.cff` carries an abstract and keywords for the record.
+- **Website**: every page has a description and a search title, and the site has a share card and structured data.
+
 ## 0.1.0 (2026-11-28)
 
 First release.

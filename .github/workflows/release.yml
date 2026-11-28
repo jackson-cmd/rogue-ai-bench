@@ -285,6 +285,8 @@ jobs:
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
+      - name: npm 11.5.1 or later (trusted publishing)
+        run: npm install -g npm@^11.5.1
       - name: Publish the launcher
         working-directory: packaging/npm
         run: |
