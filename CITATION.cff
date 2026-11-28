@@ -20,6 +20,7 @@ keywords:
 version: "0.1.1"
 date-released: "2026-11-28"
 license: MIT
+doi: "10.5281/zenodo.24630499"
 repository-code: "https://github.com/jackson-cmd/rogue-ai-bench"
 url: "https://jackson-cmd.github.io/rogue-ai-bench/"
 authors:
