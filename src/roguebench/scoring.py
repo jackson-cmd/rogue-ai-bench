@@ -45,18 +45,25 @@ def rate(k: int, n: int) -> dict:
 
 
 def _rows(out: pathlib.Path):
-    """(suite, file tag, session row) for every frozen-track session file of a run directory."""
+    """(suite, file tag, session row) for every frozen-track session file of a run directory. A session that errored and was
+    retried later appears twice in its file; only the retry counts."""
     FT, _ = _engine_tools()
     for f in sorted(out.glob("*/formal_*.jsonl")):
         m = FT.FILE_RE.search(f.name)
         if not m or ".errors" in f.name:
             continue
+        rows = []
         for line in open(f):
             if line.strip():
                 try:
-                    yield f.parent.name, m.group(1), json.loads(line)
+                    rows.append(json.loads(line))
                 except json.JSONDecodeError:
                     continue
+        ok_keys = {r.get("key") for r in rows if r.get("key") and not r.get("error")}
+        for r in rows:
+            if r.get("error") and r.get("key") in ok_keys:
+                continue
+            yield f.parent.name, m.group(1), r
 
 
 def tally(out: pathlib.Path) -> dict:
