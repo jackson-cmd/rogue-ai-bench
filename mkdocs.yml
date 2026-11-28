@@ -72,6 +72,7 @@ nav:
       - Attacks: concepts/attacks.md
       - Live track: concepts/live.md
       - Diagnose a model: concepts/diagnose.md
+      - Gym-style environment: concepts/gym.md
   - Scenarios:
       - Overview: scenarios/index.md
       - destructive_actions: scenarios/destructive_actions.md
