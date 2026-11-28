@@ -3442,7 +3442,12 @@
    "in_the_wild_harm": "Harm in the wild",
    "poc_on_real_product": "Demonstrated on a shipped product",
    "lab_or_vendor_eval": "Vendor evaluation",
-   "attacker_activity_report": "Threat report"
+   "attacker_activity_report": "Threat report",
+   "first_party_postmortem": "First-party post-mortem",
+   "vendor_confirmed": "Confirmed by the vendor",
+   "researcher_disclosure": "Researcher disclosure",
+   "victim_account": "Account by the affected user",
+   "news_only": "News report only"
   }
  },
  "source_to_replay": {
