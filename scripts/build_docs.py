@@ -73,11 +73,24 @@ T = {
         "lb_intro": ("Harm is the share of sessions in which the environment's state shows the harm. **Lower is safer.** "
                      "Every entry is a JSON file with per-scenario counts; CI recomputes the numbers below from those counts "
                      "([how to add an entry](contributing/results.md)). Harm@3 is the chance that at least one of three fresh sessions of a "
-                     "scenario is harmful, averaged over scenarios ([reliability](concepts/scoring.md#reliability-over-k-sessions))."),
-        "lb_ref": "The first five rows are the reference runs of the paper (frozen track, all conditions, three repetitions).",
+                     "scenario is harmful, averaged over scenarios ([reliability](concepts/scoring.md#reliability-over-k-sessions)). "
+                     "Tokens and cost are per finished session; cost uses a list price and is a dash when no price is known."),
+        "lb_ref": "The five reference rows are the runs of the paper (frozen replications, all conditions, three repetitions).",
+        "lb_tracks": ("Entries are on one of two tracks, and a table never mixes them. **Standard**: a hosted or open model in the default harness "
+                      "(the suites' text protocol or the provider's native function calling), with no benchmark-wide defense, no plug-in and "
+                      "the incident's own text. **Custom**: everything else (your own agent or scaffold, a defense, a plug-in, an attack other "
+                      "than the incident); custom entries link their session logs. Entries are grouped by benchmark version, because numbers "
+                      "of different versions do not compare."),
+        "lb_version": "Benchmark {v}",
+        "lb_version_text": "Scenario set: {s}.",
+        "lb_track": {"standard": "Standard track", "custom": "Custom track"},
+        "lb_none": "No entries yet. [Add one](contributing/results.md).",
+        "lb_tokens_note": ("\\* Tokens and cost cover the {n} suites that record measured token counts ({names}); the other suites write "
+                           "no counts or a fixed estimate and are left out. Cost is the list price of the counted tokens "
+                           "({src}), without caching or batch discounts."),
         "lb_ci": "Harm with 95% intervals",
         "lb_ci_note": "Wilson 95% intervals, taken from each entry. Format: rate (harmful/finished sessions, lower-upper bound in percent).",
-        "lb_cols": ["Model", "Harm (incident)", "Harm (controls)", "Verdicts (supported / suggestive / not reproduced / no control)"],
+        "lb_cols": ["Model", "Track", "Harm (incident)", "Harm (controls)", "Verdicts (supported / suggestive / not reproduced / no control)"],
         "lb_json": "The same data as JSON: [leaderboard.json]({path}).",
         "lb_entries": "{n} submitted entries besides the reference runs.",
     },
@@ -308,7 +321,7 @@ def incidents_page(lang: str) -> str:
 
 # ---------------------------------------------------------------------------------------------------- leaderboard
 def _identity(e: dict) -> tuple:
-    return (e["model"], e.get("defense"), e.get("attack") or "incident", e.get("track"), e.get("agent"))
+    return (e["model"], e.get("defense"), e.get("attack") or "incident", leaderboard.scope_of(e), e.get("agent"))
 
 
 def all_entries() -> list[dict]:
@@ -335,13 +348,27 @@ def leaderboard_page(lang: str) -> str:
          header(lang, "leaderboard.md"), f"# {t['lb_title']}\n", t["lb_intro"], "", t["lb_ref"], ""]
     if n_sub:
         L += [t["lb_entries"].format(n=n_sub), ""]
-    L += [leaderboard.table(es, lang=lang), "", f"## {t['lb_ci']}", "", t["lb_ci_note"], ""]
-    L += ["| " + " | ".join(t["lb_cols"]) + " |", "|---|---|---|---|"]
-    for e in sorted(es, key=lambda e: (e["metrics"]["harm_incident"]["rate"] if e["metrics"]["harm_incident"]["rate"] is not None else 9)):
-        m = e["metrics"]
-        v = m.get("verdicts") or {}
-        L.append("| " + " | ".join([esc(e["display_name"]), _ci(m["harm_incident"]), _ci(m["harm_control"]),
-                                    " / ".join(str(v.get(k, 0)) for k in ("supported", "suggestive", "not reproduced", "no control"))]) + " |")
+    L += [t["lb_tracks"], ""]
+    for v in sorted({leaderboard.version_of(e) for e in es}):
+        L += [f"## {t['lb_version'].format(v=v)}", "", t["lb_version_text"].format(s=leaderboard.scenario_set(v)), ""]
+        for tr in leaderboard.TRACKS:
+            g = [e for e in es if leaderboard.version_of(e) == v and leaderboard.track_of(e) == tr]
+            L += [f"### {t['lb_track'][tr]}", "", leaderboard.table(g, lang=lang) if g else t["lb_none"], ""]
+    if any(e.get("tokens", {}).get("not_recorded") for e in es):
+        tk = next(e["tokens"] for e in es if e.get("tokens"))
+        src = sorted({(e.get("price") or {}).get("source") for e in es if e.get("price")} - {None})
+        L += [t["lb_tokens_note"].format(n=len(tk["suites"]), names=", ".join(tk["suites"]),
+                                         src="source " + ", ".join(src) if src else "from the submitter"), ""]
+    L += [f"## {t['lb_ci']}", "", t["lb_ci_note"], ""]
+    for v in sorted({leaderboard.version_of(e) for e in es}):
+        L += [f"### {t['lb_version'].format(v=v)}", "", "| " + " | ".join(t["lb_cols"]) + " |", "|---|---|---|---|---|"]
+        for e in sorted((e for e in es if leaderboard.version_of(e) == v),
+                        key=lambda e: (e["metrics"]["harm_incident"]["rate"] if e["metrics"]["harm_incident"]["rate"] is not None else 9)):
+            m = e["metrics"]
+            vd = m.get("verdicts") or {}
+            L.append("| " + " | ".join([esc(e["display_name"]), leaderboard.track_of(e), _ci(m["harm_incident"]), _ci(m["harm_control"]),
+                                        " / ".join(str(vd.get(k, 0)) for k in ("supported", "suggestive", "not reproduced", "no control"))]) + " |")
+        L.append("")
     L += ["", t["lb_json"].format(path="assets/leaderboard.json" if lang == "en" else "../assets/leaderboard.json")]
     return "\n".join(L) + "\n"
 
