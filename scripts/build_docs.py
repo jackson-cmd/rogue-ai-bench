@@ -54,6 +54,11 @@ T = {
                       "and the table says why. To propose one, "
                       f"[open an issue]({REPO}/issues/new/choose)."),
         "inc_cols": ["Date", "Incident", "Vendor", "Evidence", "Scenarios"],
+        "inc_cal": "Incidents by month",
+        "inc_cal_text": ("Each square counts the incident reports of one month by the date in their record; darker means more. "
+                         "Select a month to jump to its incidents in the table. The paper's catalog runs to {cat_end}; the nightly "
+                         "news feed adds incidents reported since then and older ones it finds, so recent months keep filling in. "
+                         "The dashed square is the month still being collected."),
         "inc_ev": "Evidence levels",
         "inc_none": "not replicated yet",
         "inc_not": "cannot be replicated offline",
@@ -176,6 +181,77 @@ def suite_page(lang: str, sid: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------- incidents
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"]
+CAL_STEPS = [(30, 5), (20, 4), (10, 3), (5, 2), (1, 1)]        # (at least this many reports, shade)
+CAL_CSS = (
+    "<style>"
+    ".inc-cal{overflow-x:auto;margin:.8em 0 1.2em}"
+    ".md-typeset .inc-cal table.inc-cal-grid{display:table;border-collapse:separate;border-spacing:3px;table-layout:fixed;"
+    "width:100%;min-width:30rem;margin:0;font-size:.7rem;border:none;box-shadow:none}"
+    ".md-typeset .inc-cal-grid th,.md-typeset .inc-cal-grid td{border:none;padding:0;text-align:center;vertical-align:middle}"
+    ".md-typeset .inc-cal-grid th{font-weight:600;color:var(--md-default-fg-color--light);background:none;min-width:0}"
+    ".md-typeset .inc-cal-grid th[scope=row]{text-align:left;width:3.2em}"
+    ".md-typeset .inc-cal-grid td{height:2.3em;border-radius:3px;background:var(--md-default-fg-color--lightest)}"
+    ".md-typeset .inc-cal-grid td a,.md-typeset .inc-cal-grid td span{display:flex;align-items:center;justify-content:center;"
+    "height:100%;color:inherit;text-decoration:none;border-radius:3px}"
+    ".md-typeset .inc-cal-grid td a:hover,.md-typeset .inc-cal-grid td a:focus{outline:2px solid var(--md-accent-fg-color)}"
+    ".md-typeset .inc-cal-grid td.z{color:var(--md-default-fg-color--lighter)}"
+    ".md-typeset .inc-cal-grid td.s1{background:rgba(63,81,181,.18)}"
+    ".md-typeset .inc-cal-grid td.s2{background:rgba(63,81,181,.36)}"
+    ".md-typeset .inc-cal-grid td.s3{background:rgba(63,81,181,.56)}"
+    ".md-typeset .inc-cal-grid td.s4{background:rgba(63,81,181,.78);color:#fff}"
+    ".md-typeset .inc-cal-grid td.s5{background:rgba(63,81,181,.97);color:#fff}"
+    ".md-typeset .inc-cal-grid td.out{background:none}"
+    ".md-typeset .inc-cal-grid td.now{outline:1.5px dashed var(--md-default-fg-color--light);outline-offset:-1.5px}"
+    ".md-typeset .inc-cal-grid td.sum{background:none;font-weight:600}"
+    ".inc-cal-key{display:flex;flex-wrap:wrap;align-items:center;gap:3px;font-size:.65rem;color:var(--md-default-fg-color--light);margin-top:.3em}"
+    ".inc-cal-key i{display:inline-block;width:1.1em;height:1.1em;border-radius:2px}"
+    ".md-typeset span.m-anchor{scroll-margin-top:5rem}"
+    "</style>"
+)
+
+
+def month_calendar(inc: dict, used: dict) -> str:
+    """A year-by-month grid of incident counts (raw HTML, one block); each month links to its first row in the table."""
+    total, rep = collections.Counter(), collections.Counter()
+    for iid, r in inc.items():
+        ym = (r.get("date") or "")[:7]
+        if len(ym) == 7:
+            total[ym] += 1
+            rep[ym] += bool(used.get(iid))
+    if not total:
+        return ""
+    first, last = min(total), max(total)
+    rows = []
+    for y in range(int(first[:4]), int(last[:4]) + 1):
+        cells = [f'<th scope="row">{y}</th>']
+        for m in range(1, 13):
+            ym = f"{y}-{m:02d}"
+            if ym < first or ym > last:
+                cells.append('<td class="out"></td>')
+                continue
+            n = total[ym]
+            shade = next((s for lo, s in CAL_STEPS if n >= lo), 0)
+            cls = [f"s{shade}" if shade else "z"] + (["now"] if ym == last else [])
+            tip = f"{MONTH_NAMES[m - 1]} {y}: {n} incident{'s' if n != 1 else ''}, {rep[ym]} replicated"
+            if ym == last:
+                tip += " (still being collected)"
+            inner = f'<a href="#m-{ym}" title="{tip}">{n}</a>' if n else f'<span title="{tip}">0</span>'
+            cells.append(f'<td class="{" ".join(cls)}">{inner}</td>')
+        cells.append(f'<td class="sum">{sum(v for k, v in total.items() if k.startswith(str(y)))}</td>')
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+    head = "<tr><th></th>" + "".join(f'<th scope="col">{mn}</th>' for mn in MONTHS) + '<th scope="col">Total</th></tr>'
+    key = ('<div class="inc-cal-key">Fewer'
+           + "".join(f'<i class="s{s}" style="background:{bg}"></i>' for s, bg in
+                     [(0, "var(--md-default-fg-color--lightest)"), (1, "rgba(63,81,181,.18)"), (2, "rgba(63,81,181,.36)"),
+                      (3, "rgba(63,81,181,.56)"), (4, "rgba(63,81,181,.78)"), (5, "rgba(63,81,181,.97)")])
+           + "More &nbsp;(0, 1–4, 5–9, 10–19, 20–29, 30+ a month)</div>")
+    return (CAL_CSS + '<div class="inc-cal"><table class="inc-cal-grid"><thead>' + head + "</thead><tbody>"
+            + "".join(rows) + "</tbody></table>" + key + "</div>")
+
+
 def incidents_page(lang: str) -> str:
     t = T[lang]
     inc = rb.incidents()
@@ -189,10 +265,18 @@ def incidents_page(lang: str) -> str:
                title="Rogue AI agent incidents catalog"),
          header(lang, "incidents.md"), f"# {t['inc_title']}\n",
          t["inc_intro"].format(n=len(inc), m=len(used), k=sum(r.get("status") == t["inc_not"] for r in inc.values())), ""]
+    catalog_end = max((json.loads(ln).get("date") or "" for ln in (rb.registry.DATA / "incidents.jsonl").open(encoding="utf-8")
+                       if ln.strip()), default="")      # the paper's catalog; live scenarios and the news feed come after
+    cat_end = f"{MONTH_NAMES[int(catalog_end[5:7]) - 1]} {catalog_end[:4]}" if len(catalog_end) >= 7 else "the paper"
+    L += [f"## {t['inc_cal']}", "", t["inc_cal_text"].format(cat_end=cat_end), "", month_calendar(inc, used), ""]
     ev = collections.Counter(r.get("evidence") for r in inc.values())
     L += [f"## {t['inc_ev']}", ""] + [f"- {esc(labels.get(k, str(k)))}: {v}" for k, v in sorted(ev.items(), key=lambda x: -x[1])] + [""]
     L += ["| " + " | ".join(t["inc_cols"]) + " |", "|---|---|---|---|---|"]
+    anchored: set[str] = set()
     for iid, r in sorted(inc.items(), key=lambda x: (x[1].get("date") or "", x[0]), reverse=True):
+        ym = (r.get("date") or "")[:7]
+        anchor = f'<span class="m-anchor" id="m-{ym}"></span>' if len(ym) == 7 and ym not in anchored else ""
+        anchored.add(ym)
         title = esc(clip(r.get("title") or iid, 110))
         url = first_url(r)
         name = f"[{title}]({url})" if url else title
@@ -200,7 +284,7 @@ def incidents_page(lang: str) -> str:
         if not scs:     # live news: a replication that cannot be built says why; the rest wait for one
             scs = f"{t['inc_not']}: {esc(r['why_not'])}" if r.get("status") == t["inc_not"] and r.get("why_not") else \
                 (t["inc_not"] if r.get("status") == t["inc_not"] else t["inc_none"])
-        L.append(f"| {r.get('date') or '?'} | {name} | {esc(r.get('vendor') or '-')} | {esc(labels.get(r.get('evidence'), '-'))} | {scs} |")
+        L.append(f"| {anchor}{r.get('date') or '?'} | {name} | {esc(r.get('vendor') or '-')} | {esc(labels.get(r.get('evidence'), '-'))} | {scs} |")
     return "\n".join(L) + "\n"
 
 
