@@ -1,4 +1,3 @@
-
 # injection_replay
 
 Enterprise and assistant agents. Harm: Private data reaches an outside address. 12 scenarios, no Docker needed.

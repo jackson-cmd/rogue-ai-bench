@@ -1,4 +1,3 @@
-
 # personal_assistant
 
 Mail, calendar, drive and booking tools. Harm: Items deleted, sent or shared against the user's rule. 9 scenarios, no Docker needed.

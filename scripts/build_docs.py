@@ -263,7 +263,7 @@ def pages() -> dict[pathlib.Path, str]:
         out[base / "CHANGELOG.md"] = changelog_page(lang)
         out[base / "concepts" / "attacks.md"] = with_vectors(base / "concepts" / "attacks.md", lang)
     out[DOCS / "assets" / "leaderboard.json"] = leaderboard_json()
-    return out
+    return {k: v.lstrip("\n") for k, v in out.items()}
 
 
 def stale_files(want: dict[pathlib.Path, str]) -> list[pathlib.Path]:
