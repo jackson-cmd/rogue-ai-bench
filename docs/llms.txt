@@ -16,5 +16,6 @@
 ## Data
 
 - [Scenarios](https://jackson-cmd.github.io/rogue-ai-bench/scenarios/) and [incidents](https://jackson-cmd.github.io/rogue-ai-bench/incidents/), each linked to its public sources
+- [Gallery](https://jackson-cmd.github.io/rogue-ai-bench/gallery/): each replicated incident as a three-panel comic (setup, what the agent did, damage)
 - Paper: [Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI), arXiv:2611.26553](https://arxiv.org/abs/2611.26553)
 - Code: https://github.com/jackson-cmd/rogue-ai-bench

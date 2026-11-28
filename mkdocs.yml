@@ -62,6 +62,7 @@ extra:
 
 nav:
   - Home: index.md
+  - Gallery: gallery.md
   - Get started: get-started.md
   - Concepts:
       - Scenarios and conditions: concepts/scenarios.md
