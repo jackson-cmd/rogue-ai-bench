@@ -24,7 +24,7 @@ pip install -e .
 
 ```text
 $ roguebench doctor
-roguebench 0.1.0, Python 3.13.5
+roguebench 0.1.1, Python 3.13.5
 Docker: running
   OPENAI_API_KEY       -
   ...
