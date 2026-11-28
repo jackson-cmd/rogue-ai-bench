@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rogue-ai-bench"
-version = "0.3.0"
+version = "0.3.1"
 dynamic = ["readme"]
 description = "A benchmark of real rogue-AI incidents: offline replications of LLM-agent failures, each beside a matched control, harm read from the environment's state"
 requires-python = ">=3.10"
@@ -36,7 +36,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["ruff>=0.6", "build>=1.2", "twine>=5", "mcp>=1.2,<2"]
+dev = ["ruff>=0.6", "build>=1.2", "twine>=5", "mcp>=1.2,<2", "tomli>=2; python_version < '3.11'"]
 docs = ["mkdocs-material>=9.5"]
 mcp = ["mcp>=1.2,<2"]                              # `roguebench mcp`: a stdio MCP server for Claude Code, Cursor and other assistants
 inspect = ["inspect_ai>=0.3.100"]                 # `inspect eval roguebench/roguebench` (src/roguebench/inspect_eval.py)

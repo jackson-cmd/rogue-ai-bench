@@ -70,6 +70,7 @@ nav:
       - Lite subset: concepts/lite.md
       - Agents and models: concepts/agents.md
       - Run with Inspect AI: concepts/inspect.md
+      - Agent products through Harbor: concepts/harbor.md
       - Defenses: concepts/defenses.md
       - Attacks: concepts/attacks.md
       - Security frameworks: concepts/frameworks.md
