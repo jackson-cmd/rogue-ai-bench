@@ -3,7 +3,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "mkdocs.yml", "scripts/build_docs.py", "scripts/gallery_tiles.py", "leaderboard/**", "src/roguebench/data/**", ".github/workflows/pages.yml"]
+    paths: ["docs/**", "mkdocs.yml", "scripts/build_docs.py", "scripts/gallery_tiles.py", "scripts/readme_sketch.py", "scripts/readme_replay.py", "leaderboard/**", "src/roguebench/data/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
