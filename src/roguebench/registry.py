@@ -139,7 +139,18 @@ def incidents() -> dict:
     for meta in LIVE.glob("*/*/incident.json"):
         r = json.loads(meta.read_text())
         out.setdefault(r["id"], r)
+    for r in news():
+        out.setdefault(r["id"], r)
     return out
+
+
+@functools.lru_cache(maxsize=1)
+def news() -> list:
+    """Incidents reported after the paper and verified against a first-hand source, newest first; `status` says whether a
+    replication exists (replicated), is waiting for a reachability check (replicated-provisional) or is still being built."""
+    p = LIVE / "news.jsonl"
+    rows = [json.loads(l) for l in open(p) if l.strip()] if p.exists() else []
+    return sorted(rows, key=lambda r: (r.get("date") or "", r.get("id")), reverse=True)
 
 
 def versions() -> list[str]:

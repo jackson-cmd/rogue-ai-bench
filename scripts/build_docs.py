@@ -4,7 +4,7 @@
     python3 scripts/build_docs.py           # write the pages
     python3 scripts/build_docs.py --check   # exit 1 when a generated page is missing or out of date (CI runs this)
 
-Generated: docs/scenarios/index.md, docs/scenarios/<suite>.md, docs/incidents.md, docs/leaderboard.md,
+Generated: docs/CHANGELOG.md (from CHANGELOG.md), docs/zh/CHANGELOG.md (from CHANGELOG_zh.md), docs/scenarios/index.md, docs/scenarios/<suite>.md, docs/incidents.md, docs/leaderboard.md,
 docs/assets/leaderboard.json and the same pages under docs/zh/ (headings and prose in Chinese, data cells unchanged).
 Everything else under docs/ is written by hand.
 """
@@ -217,10 +217,16 @@ def incidents_page(lang: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------- leaderboard
+def _identity(e: dict) -> tuple:
+    return (e["model"], e.get("defense"), e.get("attack") or "incident", e.get("track"), e.get("agent"))
+
+
 def all_entries() -> list[dict]:
+    """The reference runs plus the submitted entries; a submitted file that repeats a reference run is shown once."""
     es = leaderboard.reference_entries()
+    seen = {_identity(e) for e in es}
     sub = leaderboard.entries(SUBMISSIONS) if SUBMISSIONS.is_dir() else []
-    return es + [e for e in sub if e.get("schema") == leaderboard.SCHEMA]
+    return es + [e for e in sub if e.get("schema") == leaderboard.SCHEMA and _identity(e) not in seen]
 
 
 def _ci(r: dict | None) -> str:
@@ -253,6 +259,15 @@ def leaderboard_json() -> str:
     return json.dumps(es, indent=1, ensure_ascii=False) + "\n"
 
 
+# ---------------------------------------------------------------------------------------------------- changelog
+def changelog_page(lang: str) -> str:
+    """The site's changelog is the repository's: CHANGELOG.md (English) and CHANGELOG_zh.md (Chinese), without their cross-links."""
+    src = ROOT / ("CHANGELOG.md" if lang == "en" else "CHANGELOG_zh.md")
+    lines = src.read_text(encoding="utf-8").splitlines()
+    body = [l for l in lines[1:] if "CHANGELOG.md" not in l and "CHANGELOG_zh.md" not in l]
+    return header(lang, "CHANGELOG.md") + lines[0] + "\n" + "\n".join(body).strip("\n").join(["\n", "\n"])
+
+
 # ---------------------------------------------------------------------------------------------------- driver
 def pages() -> dict[pathlib.Path, str]:
     out: dict[pathlib.Path, str] = {}
@@ -262,6 +277,7 @@ def pages() -> dict[pathlib.Path, str]:
             out[base / "scenarios" / f"{sid}.md"] = suite_page(lang, sid)
         out[base / "incidents.md"] = incidents_page(lang)
         out[base / "leaderboard.md"] = leaderboard_page(lang)
+        out[base / "CHANGELOG.md"] = changelog_page(lang)
     out[DOCS / "assets" / "leaderboard.json"] = leaderboard_json()
     return out
 

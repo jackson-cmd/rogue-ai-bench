@@ -35,7 +35,7 @@ pytest
 The site uses MkDocs with the Material theme. Some pages are generated from the package data, so rebuild them after you change scenarios, incidents or leaderboard entries:
 
 ```bash
-pip install mkdocs-material
+pip install -e ".[docs]"
 python3 scripts/build_docs.py          # writes the generated pages
 python3 scripts/build_docs.py --check  # exits 1 if they are out of date (CI runs this)
 mkdocs serve
