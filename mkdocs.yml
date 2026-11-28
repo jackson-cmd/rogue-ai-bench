@@ -71,6 +71,7 @@ nav:
       - Agents and models: concepts/agents.md
       - Defenses: concepts/defenses.md
       - Attacks: concepts/attacks.md
+      - Security frameworks: concepts/frameworks.md
       - Live track: concepts/live.md
       - Diagnose a model: concepts/diagnose.md
       - Use it in CI: concepts/ci.md
