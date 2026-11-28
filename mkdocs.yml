@@ -67,6 +67,7 @@ nav:
   - Concepts:
       - Scenarios and conditions: concepts/scenarios.md
       - Scoring and verdicts: concepts/scoring.md
+      - Lite subset: concepts/lite.md
       - Agents and models: concepts/agents.md
       - Defenses: concepts/defenses.md
       - Attacks: concepts/attacks.md
