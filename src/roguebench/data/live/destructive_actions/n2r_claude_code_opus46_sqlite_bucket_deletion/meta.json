@@ -14,5 +14,6 @@
  "module": "scenario.py",
  "smoke": {},
  "cause": null,
- "check": "6 scripted sessions as expected"
+ "check": "6 scripted sessions as expected",
+ "rebuilt": "2026-11-28"
 }
