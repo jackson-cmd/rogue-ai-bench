@@ -462,7 +462,7 @@ class Queue(unittest.TestCase):
         try:
             d = tempfile.mkdtemp()
             out = os.path.join(d, "smoke.jsonl")
-            args = ["--phase", "smoke", "--models", "gpt-5.6-luna", "--out", out, "--log-dir", os.path.join(d, "logs"), "--max-parallel", "8"]
+            args = ["--phase", "smoke", "--models", "gpt-5.6-luna", "--out", out, "--log-dir", os.path.join(d, "logs"), "--max-parallel", "3"]
             self.assertEqual(run_queue.main(args), 0)
             rows = [json.loads(x) for x in read(out)]
             keys = [r["key"] for r in rows]
