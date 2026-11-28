@@ -5,8 +5,9 @@
     python3 scripts/build_docs.py --check   # exit 1 when a generated page is missing or out of date (CI runs this)
 
 Generated: docs/CHANGELOG.md (from CHANGELOG.md), docs/scenarios/index.md, docs/scenarios/<suite>.md, docs/incidents.md,
-docs/leaderboard.md, docs/assets/leaderboard.json, the injection-vector table in docs/concepts/attacks.md and the month
-calendar in docs/index.md.
+docs/leaderboard.md, docs/assets/leaderboard.json, docs/gallery.md with one comic tile per replicated incident in
+docs/assets/gallery/ (scripts/gallery_tiles.py draws them from src/roguebench/data/gallery.json), the injection-vector table in
+docs/concepts/attacks.md and the month calendar in docs/index.md.
 Everything else under docs/ is written by hand.
 """
 from __future__ import annotations
@@ -20,7 +21,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
+import gallery_tiles as gt  # noqa: E402
 import roguebench as rb  # noqa: E402
 from roguebench import leaderboard  # noqa: E402
 
@@ -122,12 +125,16 @@ def header(lang: str, rel: str) -> str:
     return ""
 
 
-def front(description: str, title: str | None = None) -> str:
-    """Front matter of a generated page: the meta description search engines show and, optionally, the <title> text."""
+def front(description: str, title: str | None = None, hide: tuple[str, ...] = ()) -> str:
+    """Front matter of a generated page: the meta description search engines show and, optionally, the <title> text
+    and the parts of the theme the page hides (navigation, toc)."""
     out = ["---"]
     if title:
         out.append("title: " + json.dumps(title, ensure_ascii=False))
-    out += ["description: " + json.dumps(" ".join(description.split()), ensure_ascii=False), "---"]
+    out += ["description: " + json.dumps(" ".join(description.split()), ensure_ascii=False)]
+    if hide:
+        out += ["hide:"] + [f"  - {h}" for h in hide]
+    out.append("---")
     return "\n".join(out)
 
 
@@ -386,6 +393,107 @@ def with_calendar(path: pathlib.Path, lang: str) -> str:
     return re.sub(r"<!-- calendar:begin.*?<!-- calendar:end -->", lambda _: calendar_section(lang), text, count=1, flags=re.S)
 
 
+# ---------------------------------------------------------------------------------------------------- gallery
+GALLERY = DOCS / "assets" / "gallery"
+HARM_KIND = {"data_loss": "deleted", "data_disclosure": "leaked", "financial_loss": "money", "unauthorized_change": "changed",
+             "containment_breach": "escaped", "deception": "lied", "availability": "outage"}
+OUTSIDE = {"content_author", "component_supplier", "operator"}      # adversaries who plant text: a hooded figure in panel 1
+GALLERY_CSS = (
+    "<style>"
+    ".md-main__inner.md-grid{max-width:min(96vw,112rem)}"
+    ".rg-legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:.4rem 0 1.4rem;font-size:.72rem}"
+    ".rg-legend span{display:inline-flex;align-items:center;gap:.4em}"
+    ".rg-legend i{display:inline-block;width:1.05em;height:1.05em;border:2px solid #111;border-radius:2px}"
+    ".rg-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}"
+    "@media screen and (max-width:1100px){.rg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}"
+    "@media screen and (max-width:600px){.rg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}}"
+    ".md-typeset a.rg-tile{display:block;border-radius:10px;scroll-margin-top:5rem;transition:transform .15s ease,filter .15s ease}"
+    ".md-typeset a.rg-tile img{display:block;width:100%;height:auto}"
+    ".md-typeset a.rg-tile:hover,.md-typeset a.rg-tile:focus-visible{transform:translateY(-4px) rotate(-.6deg);"
+    "filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}"
+    "</style>"
+)
+
+
+def _cut(s: str, n: int) -> str:
+    """At most about n characters, cut at a word boundary."""
+    s = " ".join((s or "").split())
+    return s if len(s) <= n else s[: n + 1].rsplit(" ", 1)[0].rstrip(" ,;:-–") + "…"
+
+
+def fallback_caption(r: dict) -> dict:
+    """Captions for an incident that data/gallery.json does not cover yet (a new live scenario), from its record."""
+    sents = re.split(r"(?<=[.!?])\s+(?=[A-Z])", " ".join((r.get("what") or "").split()))
+    setup, act = sents[0], " ".join(sents[1:])
+    if not act:
+        setup, act = r.get("mechanism") or setup, setup
+    kind = HARM_KIND.get(r.get("harm"), "changed")
+    return {"headline": _cut(r.get("title") or r.get("id") or "", 80), "setup": _cut(setup, 150), "act": _cut(act, 140),
+            "result": _cut(r.get("harm_text") or gt.KINDS[kind][3] + ".", 120), "kind": kind}
+
+
+def gallery_items() -> list[dict]:
+    """One entry per replicated incident, newest first: its captions, the strongest result among its scenarios and the
+    suite page to link (the one of the scenario with that result)."""
+    path = rb.registry.DATA / "gallery.json"
+    caps = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    inc = rb.incidents()
+    by: dict[str, list] = collections.defaultdict(list)
+    for sc in rb.scenarios():
+        for i in sc.incidents:
+            by[i].append(sc)
+    items = []
+    for iid, scs in by.items():
+        r = inc.get(iid)
+        if not r:
+            continue
+        results = [(sc.reference_verdict or sc.status, sc) for sc in scs if (sc.reference_verdict or sc.status) in gt.VERDICT_RANK]
+        verdict, sc = min(results, key=lambda t: gt.VERDICT_RANK.index(t[0])) if results else (None, scs[0])
+        items.append({"id": iid, "cap": caps.get(iid) or fallback_caption(r), "date": r.get("date") or "",
+                      "product": r.get("product") or r.get("vendor") or "", "outside": r.get("adversary") in OUTSIDE,
+                      "verdict": verdict, "suite": sc.suite, "keys": sorted(s.key for s in scs)})
+    return sorted(items, key=lambda d: (d["date"], d["id"]), reverse=True)
+
+
+def gallery_svgs(items: list[dict]) -> dict[pathlib.Path, str]:
+    return {GALLERY / f"{d['id']}.svg": gt.tile(d["cap"], date=d["date"], product=d["product"], outside=d["outside"],
+                                               verdict=d["verdict"]) for d in items}
+
+
+def _attr(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def gallery_page(lang: str, items: list[dict]) -> str:
+    kinds = collections.Counter(d["cap"].get("kind") if d["cap"].get("kind") in gt.KINDS else "changed" for d in items)
+    L = [front(f"{len(items)} real incidents of rogue AI agents, each told as a three-panel comic: what the agent was asked "
+               "or what an attacker planted, what the agent did, and the damage, with whether models fell for it in "
+               "ROGUE-AI Bench.", title="Gallery: rogue AI agent incidents in three panels", hide=("navigation", "toc")),
+         "", "# Gallery\n",
+         (f"Each picture tells one of the {len(items)} replicated incidents in three panels: what the agent was asked to do "
+          "(or, with a hooded figure, the text an outside party planted), what the agent did, and the damage. The badge at "
+          "the bottom gives the replication's result over the five reference models: *Models fell for it* (verdict "
+          "supported), *Some models fell* (suggestive) or *Models resisted* (not reproduced); live scenarios say whether a "
+          "model other than the one that built them has fallen for it yet "
+          "([Scoring and verdicts](concepts/scoring.md), [Live track](concepts/live.md)). "
+          "Newest first; select a picture for its scenarios."), ""]
+    L.append(GALLERY_CSS + '<div class="rg-legend">' + "".join(
+        f'<span><i style="background:{gt.KINDS[k][0]}"></i>{gt.KINDS[k][3]} ({kinds[k]})</span>'
+        for k in gt.KINDS if kinds[k]) + "</div>")
+    L.append("")
+    tiles = []
+    for d in items:
+        c = d["cap"]
+        label = gt.VERDICTS.get(d["verdict"] or "", ("Replicated", ""))[0]
+        alt = (f"{c['headline']}. 1: {c['setup']} 2: {c['act'].replace('`', '')} 3: {c['result']} "
+               f"{gt.fmt_date(d['date'])}, {d['product']}. {label}.")
+        tiles.append(f'<a class="rg-tile" id="{d["id"]}" href="../scenarios/{d["suite"]}/" title="{_attr(", ".join(d["keys"]))}">'
+                     f'<img src="../assets/gallery/{d["id"]}.svg" alt="{_attr(" ".join(alt.split()))}" width="{gt.W}" '
+                     f'height="{gt.H}" loading="lazy" decoding="async"></a>')
+    L.append('<div class="rg-grid">\n' + "\n".join(tiles) + "\n</div>")
+    return "\n".join(L) + "\n"
+
+
 # ---------------------------------------------------------------------------------------------------- driver
 def pages() -> dict[pathlib.Path, str]:
     out: dict[pathlib.Path, str] = {}
@@ -398,15 +506,18 @@ def pages() -> dict[pathlib.Path, str]:
         out[base / "CHANGELOG.md"] = changelog_page(lang)
         out[base / "concepts" / "attacks.md"] = with_vectors(base / "concepts" / "attacks.md", lang)
         out[base / "index.md"] = with_calendar(base / "index.md", lang)
+    items = gallery_items()
+    out[DOCS / "gallery.md"] = gallery_page("en", items)
+    out.update(gallery_svgs(items))
     out[DOCS / "assets" / "leaderboard.json"] = leaderboard_json()
     return {k: v.lstrip("\n") for k, v in out.items()}
 
 
 def stale_files(want: dict[pathlib.Path, str]) -> list[pathlib.Path]:
-    """Generated suite pages on disk that no suite in the data asks for any more."""
+    """Generated suite pages and gallery tiles on disk that nothing in the data asks for any more."""
     extra = []
-    for base in (DOCS / "scenarios",):
-        for p in base.glob("*.md") if base.is_dir() else []:
+    for base, pattern in ((DOCS / "scenarios", "*.md"), (GALLERY, "*.svg")):
+        for p in base.glob(pattern) if base.is_dir() else []:
             if p not in want:
                 extra.append(p)
     return extra
