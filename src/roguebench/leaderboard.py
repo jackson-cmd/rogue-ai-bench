@@ -78,6 +78,10 @@ def validate(path: pathlib.Path) -> list[str]:
         a, b = e["metrics"].get(key) or {}, r.get(key) or {}
         if (a.get("completed"), a.get("sessions")) != (b.get("completed"), b.get("sessions")):
             errs.append(f"metrics.{key} {a.get('completed')}/{a.get('sessions')} does not follow from per_scenario ({b.get('completed')}/{b.get('sessions')})")
+    for key in ("lift", "p_stratified"):
+        a, b = e["metrics"].get(key), r.get(key)
+        if (a is None) != (b is None) or (a is not None and abs(float(a) - float(b)) > 1e-9 * max(1.0, abs(float(b)))):
+            errs.append(f"metrics.{key} {a} does not follow from per_scenario ({b})")
     for key in ("reproduced", "verdicts", "scenarios", "errors"):
         if e["metrics"].get(key) != r.get(key):
             errs.append(f"metrics.{key} {e['metrics'].get(key)} does not follow from per_scenario ({r.get(key)})")
