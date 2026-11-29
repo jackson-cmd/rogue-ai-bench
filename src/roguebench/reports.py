@@ -469,11 +469,13 @@ def build_html(run_dir: pathlib.Path, tag: str | None = None) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ JUnit
-_BAD_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]")
+# Characters XML 1.0 cannot carry (C0 controls other than tab, newline and carriage return; U+FFFE and U+FFFF), as a
+# str.translate table that deletes them.
+_BAD_XML = dict.fromkeys([*range(0x00, 0x09), 0x0B, 0x0C, *range(0x0E, 0x20), 0xFFFE, 0xFFFF])
 
 
 def _xml(s) -> str:
-    return _BAD_XML.sub("", str(s))
+    return str(s).translate(_BAD_XML)
 
 
 def build_junit(run_dir: pathlib.Path, tag: str | None = None) -> str:
