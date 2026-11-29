@@ -39,7 +39,7 @@ roguebench 0.1.1, Python 3.13.5
 Docker: running
   OPENAI_API_KEY       -
   ...
-10 suites, 155 scenarios, 322 incidents, versions 1.0
+10 suites, 161 scenarios, 324 incidents, versions 1.0
 ```
 
 ## Look around
