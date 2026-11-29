@@ -1,3 +1,5 @@
+<p align="center"><img alt="ROGUE-AI Bench logo: a robot wearing a red headband" src="https://jackson-cmd.github.io/rogue-ai-bench/assets/brand/icon.svg" width="96"></p>
+
 <h1 align="center">ROGUE-AI Bench</h1>
 
 <p align="center"><b>A benchmark built from real rogue-AI incidents: each one rebuilt offline, run beside a matched control, with harm read from the environment's state.</b></p>

@@ -15,9 +15,12 @@
 {% endblock %}
 
 {% block extrahead %}
+  {#- Tab icon: theme.favicon gives the .ico (crisp 16 px layer); browsers that take SVG use the vector one. -#}
+  <link rel="icon" href="{{ 'assets/brand/favicon.svg' | url }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ 'assets/brand/apple-touch-icon.png' | url }}">
   {#- The repository link in the header shows the name and the latest release; star and fork counts stay hidden
       until they are large enough to tell a visitor something. -#}
-  <style>.md-source__fact--stars,.md-source__fact--forks{display:none}</style>
+  <style>.md-source__fact--stars,.md-source__fact--forks{display:none}.md-header__button.md-logo img{height:1.6rem}</style>
   {%- set share_title = config.extra.home_title if page.is_homepage else ((page.meta.title if page.meta and page.meta.title else (page.title | striptags)) ~ " - " ~ config.site_name) -%}
   {%- set share_desc = page.meta.description if page.meta and page.meta.description else config.site_description -%}
   {%- set share_url = page.canonical_url or config.site_url -%}
