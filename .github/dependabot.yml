@@ -1,6 +1,6 @@
-# Keeps the GitHub Actions in .github/workflows on their current major versions, in one pull request at most once a
-# month. Vulnerable Python packages are handled separately by Dependabot security updates, which open a pull request
-# as soon as an advisory appears.
+# Keeps the GitHub Actions in .github/workflows on their current major versions and the pins in uv.lock current, in one
+# pull request each at most once a month. Vulnerable Python packages are handled separately by Dependabot security
+# updates, which open a pull request as soon as an advisory appears.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -12,3 +12,12 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "CI"
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Deps"

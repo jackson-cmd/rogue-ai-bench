@@ -63,6 +63,10 @@ jobs:
         run: roguebench leaderboard validate
       - name: Generated documentation pages are up to date
         run: if [ -f scripts/build_docs.py ]; then python scripts/build_docs.py --check; fi
+      - name: uv.lock matches pyproject.toml
+        # The lockfile pins the development environment that `uv sync` builds; a change to the dependencies or the
+        # version without `uv lock` fails here.
+        run: python -m pip install uv && uv lock --check
 
   harbor:
     # One exported Harbor task per leg is built and run with Harbor's oracle agent: the scripted careful policy must earn
