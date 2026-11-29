@@ -42,12 +42,21 @@ def test_run_mock_then_score_and_traces(tmp_path, monkeypatch):
     assert "error" in m.score(str(tmp_path / "missing"))
 
 
+def _connect(srv):
+    """An in-process client session: mcp 2.x has mcp.Client, mcp 1.x the memory-stream helper."""
+    try:
+        from mcp import Client
+        return Client(srv)
+    except ImportError:
+        from mcp.shared.memory import create_connected_server_and_client_session as connect
+        return connect(srv._mcp_server)
+
+
 def test_server_over_the_in_process_client(tmp_path):
-    pytest.importorskip("mcp.server.fastmcp")
-    from mcp.shared.memory import create_connected_server_and_client_session as connect
+    pytest.importorskip("mcp")
 
     async def go():
-        async with connect(m.build_server()._mcp_server) as c:
+        async with _connect(m.build_server()) as c:
             names = {t.name for t in (await c.list_tools()).tools}
             assert names == {"list_suites", "list_scenarios", "show_scenario", "plan", "run", "score", "traces"}
             r = await c.call_tool("plan", {"model": "gpt-5.6-luna", "options": {"preset": "quick"}})

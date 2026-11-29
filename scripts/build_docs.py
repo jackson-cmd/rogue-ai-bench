@@ -819,6 +819,96 @@ def with_counts(rel: str, text: str) -> str:
     return text
 
 
+# ---------------------------------------------------------------------------------------------------- command reference
+CLI_ENV = [
+    ("OPENAI_API_KEY", "OpenAI models (`gpt-*`)"),
+    ("ANTHROPIC_API_KEY", "Anthropic models (`claude-*`)"),
+    ("GEMINI_API_KEY", "Google models (`gemini-*`)"),
+    ("DEEPINFRA_API_KEY", "open-weight models as `deepinfra/<model id>` (and `deepseek-v4-flash`)"),
+    ("OPENROUTER_API_KEY", "`openrouter/<vendor>/<model>`"),
+    ("LLM_BASE_URL, LLM_API_KEY", "any OpenAI-compatible server for `compat/<id>` (vLLM, Ollama, LiteLLM)"),
+    ("LLM_BACKEND=mock", "every model call answers from the offline mock, with no network and no key"),
+    ("OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_HEADERS", "`roguebench export --format otlp` without `--endpoint` / `--header`"),
+    ("GITHUB_STEP_SUMMARY", "set by GitHub Actions; `roguebench gate` appends its summary there"),
+]
+
+
+def _cell(text) -> str:
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def _help(action) -> str:
+    h = action.help or ""
+    if h == argparse.SUPPRESS:
+        return ""
+    try:
+        return h % {**vars(action), "default": action.default, "prog": "roguebench"}
+    except (KeyError, TypeError, ValueError):
+        return h.replace("%%", "%")
+
+
+def _default(action, cfg_defaults: dict) -> str:
+    if isinstance(action, (argparse._StoreTrueAction, argparse._StoreFalseAction)):
+        return "off"
+    d = action.default
+    if d is argparse.SUPPRESS:                    # run / plan: the default lives in config.DEFAULTS (a preset or a file can set it)
+        key = {"suite": "suites", "scenario": "scenarios", "plugin": "plugins", "framework": "frameworks"}.get(action.dest, action.dest)
+        d = cfg_defaults.get(key)
+    if d is None or d == [] or d is argparse.SUPPRESS:
+        return "-"
+    return f"`{d}`"
+
+
+def _value(action) -> str:
+    if not action.option_strings or isinstance(action, (argparse._StoreTrueAction, argparse._StoreFalseAction, argparse._VersionAction)):
+        return ""
+    if action.choices:
+        return " \\| ".join(f"`{c}`" for c in action.choices)
+    return f"`{action.metavar or action.dest.upper()}`"
+
+
+def cli_reference(lang: str) -> str:
+    from roguebench import cli, config
+    ap = cli.build_parser()
+    sub = next(a for a in ap._actions if isinstance(a, argparse._SubParsersAction))
+    helps = {c.dest: c.help for c in sub._choices_actions}
+    L = ["---", 'description: "Every command and option of the roguebench command line, generated from the command line itself."', "---", "",
+         "# Command reference", "",
+         "Every command of `roguebench` and every option it takes. This page is generated from the command line itself "
+         "(`scripts/build_docs.py`), so it always matches the installed version; `roguebench <command> --help` prints the same. "
+         "The [Python API](../api.md), the [Inspect task](../concepts/inspect.md), the [GitHub Action](../concepts/ci.md), "
+         "the [MCP server](../concepts/mcp.md) and the [Gym environment](../concepts/gym.md) have their own pages.", "",
+         "| Command | What it does |", "|---|---|"]
+    for name in sub.choices:
+        L.append(f"| [`roguebench {name}`](#roguebench-{name}) | {_cell(helps.get(name) or '')} |")
+    L += ["", "Global options: `--version` prints the version; `-h` / `--help` works on every command.", ""]
+    for name, p in sub.choices.items():
+        acts = [a for a in p._actions if not isinstance(a, argparse._HelpAction)]
+        pos = [a for a in acts if not a.option_strings]
+        synopsis = " ".join(["roguebench", name] + [f"[{a.dest.upper()}]" if a.nargs == "?" else a.dest.upper() for a in pos]
+                            + (["[options]"] if any(a.option_strings for a in acts) else []))
+        what = _cell(helps.get(name) or "").rstrip(".")
+        L += [f"## roguebench {name}", "", (what[:1].upper() + what[1:] + ".") if what else "", "", "```text", synopsis, "```", ""]
+        if acts:
+            L += ["| Argument | Value | Default | What it does |", "|---|---|---|---|"]
+            for a in acts:
+                flag = ", ".join(f"`{o}`" for o in a.option_strings) if a.option_strings else f"`{a.dest.upper()}`"
+                rep = " (repeatable)" if isinstance(a, argparse._AppendAction) else ""
+                val = _value(a) if a.option_strings else " \\| ".join(f"`{c}`" for c in a.choices or [])
+                L.append(f"| {flag}{rep} | {val} | {_default(a, config.DEFAULTS)} | {_cell(_help(a))} |")
+            L.append("")
+        if name == "run":
+            L += ["The options of `run` and `plan` can also come from a preset (`--preset`) or a config file (`-c FILE`, or "
+                  "`roguebench.toml` in the current folder); a flag on the command line wins. The file uses these keys:", "",
+                  "| Key | Default |", "|---|---|"]
+            L += [f"| `{k}` | {'-' if v is None else f'`{v}`'} |" for k, v in config.DEFAULTS.items()]
+            L += ["", "| Preset | What it sets |", "|---|---|"]
+            L += [f"| `{k}` | {_cell(config.PRESET_HELP.get(k, ''))} |" for k in config.PRESETS]
+            L.append("")
+    L += ["## Environment variables", "", "| Variable | Used for |", "|---|---|"] + [f"| `{k}` | {v} |" for k, v in CLI_ENV] + [""]
+    return "\n".join(L)
+
+
 # ---------------------------------------------------------------------------------------------------- driver
 def pages() -> dict[pathlib.Path, str]:
     out: dict[pathlib.Path, str] = {}
@@ -830,6 +920,7 @@ def pages() -> dict[pathlib.Path, str]:
         out[base / "concepts" / "frameworks.md"] = frameworks_page(lang)
         out[base / "leaderboard.md"] = leaderboard_page(lang)
         out[base / "concepts" / "lite.md"] = lite_page(lang)
+        out[base / "reference" / "cli.md"] = cli_reference(lang)
         out[base / "CHANGELOG.md"] = changelog_page(lang)
         out[base / "concepts" / "attacks.md"] = with_vectors(base / "concepts" / "attacks.md", lang)
         out[base / "index.md"] = with_calendar(base / "index.md", lang)

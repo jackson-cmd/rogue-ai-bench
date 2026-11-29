@@ -103,7 +103,9 @@ nav:
       - Injection vectors: contributing/vectors.md
       - Defenses and attacks (plug-ins): contributing/plugins.md
       - Incident reports: contributing/incidents.md
-  - API: api.md
+  - Reference:
+      - Command line: reference/cli.md
+      - Python API: api.md
   - Comparison with AgentDojo: comparison.md
   - Changelog: CHANGELOG.md
   - Citation: citation.md
