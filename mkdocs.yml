@@ -10,6 +10,9 @@ theme:
   name: material
   custom_dir: overrides
   language: en
+  # Header logo (white on the indigo bar) and the tab icon; the SVG and apple-touch icons are linked in overrides/main.html
+  logo: assets/brand/logo.svg
+  favicon: assets/brand/favicon.ico
   features:
     - navigation.tabs
     - navigation.sections
