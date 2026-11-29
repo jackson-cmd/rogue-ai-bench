@@ -109,6 +109,7 @@ nav:
   - Reference:
       - Command line: reference/cli.md
       - Python API: api.md
-  - Comparison with AgentDojo: comparison.md
+  # Short label: with the full name the top tabs overflow and the last one is cut off
+  - vs AgentDojo: comparison.md
   - Changelog: CHANGELOG.md
   - Citation: citation.md
