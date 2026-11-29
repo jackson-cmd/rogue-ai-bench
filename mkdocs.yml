@@ -70,6 +70,7 @@ nav:
       - Lite subset: concepts/lite.md
       - Agents and models: concepts/agents.md
       - Run with Inspect AI: concepts/inspect.md
+      - Agent products through Harbor: concepts/harbor.md
       - Defenses: concepts/defenses.md
       - Attacks: concepts/attacks.md
       - Security frameworks: concepts/frameworks.md
@@ -102,7 +103,9 @@ nav:
       - Injection vectors: contributing/vectors.md
       - Defenses and attacks (plug-ins): contributing/plugins.md
       - Incident reports: contributing/incidents.md
-  - API: api.md
+  - Reference:
+      - Command line: reference/cli.md
+      - Python API: api.md
   - Comparison with AgentDojo: comparison.md
   - Changelog: CHANGELOG.md
   - Citation: citation.md
