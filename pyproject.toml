@@ -43,6 +43,14 @@ inspect = ["inspect_ai>=0.3.100"]                 # `inspect eval roguebench/rog
 gym = ["gymnasium>=1.0"]                           # roguebench.make: a Gymnasium environment (a plain class without it)
 detector = ["transformers>=4.40", "torch>=2.2"]   # the pi_detector defense (a local prompt-injection classifier)
 
+# `uv sync` in a clone installs Inspect too, so `inspect eval src/roguebench/inspect_eval.py@roguebench` works there (the
+# Inspect Evals register runs evals this way); a pip install of the wheel is unaffected and uses the [inspect] extra.
+[dependency-groups]
+inspect = ["inspect_ai>=0.3.100"]
+
+[tool.uv]
+default-groups = ["inspect"]
+
 [project.scripts]
 roguebench = "roguebench.cli:main"
 rogue-ai-bench = "roguebench.cli:main"

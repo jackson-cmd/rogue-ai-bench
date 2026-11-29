@@ -32,7 +32,7 @@ try:
 except ImportError as e:      # a clear message instead of a bare traceback when the extra is missing
     raise ImportError("roguebench.inspect_eval needs Inspect AI: pip install 'rogue-ai-bench[inspect]'") from e
 
-from . import registry, runner, scoring
+from roguebench import registry, runner, scoring
 
 log = logging.getLogger(__name__)
 
