@@ -50,6 +50,10 @@ inspect = ["inspect_ai>=0.3.100"]
 
 [tool.uv]
 default-groups = ["inspect"]
+# The lockfile covers Python 3.11.5 and newer only: the patched filelock (4.2.1+) and soupsieve (3.0.2+) need it, and a lock
+# that also covered 3.10 would have to pin their vulnerable releases there. The package itself still supports 3.10 through
+# pip (requires-python above; CI tests it).
+environments = ["python_full_version >= '3.11.5'"]
 
 [project.scripts]
 roguebench = "roguebench.cli:main"

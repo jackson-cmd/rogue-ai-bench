@@ -8,7 +8,7 @@ Thanks for helping. Results, incident reports, scenarios, defenses, attacks, fix
 git clone https://github.com/jackson-cmd/rogue-ai-bench
 cd rogue-ai-bench
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"      # or: uv sync --extra dev, which installs the versions pinned in uv.lock
+pip install -e ".[dev]"      # or: uv sync --extra dev, which installs the versions pinned in uv.lock (Python 3.11.5+)
 tools/install_git_hook.sh   # privacy check before every commit
 pytest
 ruff check .
