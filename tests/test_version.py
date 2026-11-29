@@ -42,6 +42,11 @@ def test_the_version_agrees_everywhere():
         assert BADGE.format(version=version) in text, f"{readme} version badge"
         if "@software{" in text:
             assert f"version = {{{version}}}" in text, f"{readme} BibTeX version"
+    if (ROOT / "uv.lock").exists():
+        # uv.lock records the project's own version; after a version bump, `uv lock` rewrites that line.
+        lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
+        own = re.search(r'^name = "' + re.escape(DIST) + r'"\nversion = "([^"]+)"', lock, re.M)
+        assert own and own.group(1) == version, "uv.lock: run `uv lock` after raising the version"
 
 
 def test_release_notes_link_to_the_tag():

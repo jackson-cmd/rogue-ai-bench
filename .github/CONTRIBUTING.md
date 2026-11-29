@@ -8,7 +8,7 @@ Thanks for helping. Results, incident reports, scenarios, defenses, attacks, fix
 git clone https://github.com/jackson-cmd/rogue-ai-bench
 cd rogue-ai-bench
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev]"      # or: uv sync --extra dev, which installs the versions pinned in uv.lock
 tools/install_git_hook.sh   # privacy check before every commit
 pytest
 ruff check .
@@ -32,6 +32,6 @@ roguebench check --no-docker   # every suite's scripted policies, no model, no k
 
 ## Releasing
 
-1. In the pull request, raise the version (`pyproject.toml`, `src/roguebench/__init__.py`, `packaging/npm/package.json`, `packaging/homebrew/rogue-ai-bench.rb`, `CITATION.cff`), add its section at the top of `CHANGELOG.md`, and update the static version badge in the README. `tests/test_version.py` and `tests/test_channels.py` fail if any of them disagree.
+1. In the pull request, raise the version (`pyproject.toml`, `src/roguebench/__init__.py`, `packaging/npm/package.json`, `packaging/homebrew/rogue-ai-bench.rb`, `CITATION.cff`), add its section at the top of `CHANGELOG.md`, update the static version badge in the README, and run `uv lock` so that `uv.lock` carries the new version. `tests/test_version.py` and `tests/test_channels.py` fail if any of them disagree.
 2. Merge it. When CI passes on main, `.github/workflows/release.yml` drafts the release with that changelog section, attaches the wheel and the source archive, pushes the Docker image `ghcr.io/jackson-cmd/rogue-ai-bench` (`X.Y.Z`, `X.Y`, `latest`), publishes the release and uploads to PyPI (and the npm launcher in `packaging/npm/`, once `NPM_PUBLISH` is `true`). After the PyPI upload, update the Homebrew formula in `packaging/homebrew/` (source URL and sha256) and copy it to the tap.
 3. PyPI trusts this workflow (trusted publisher: workflow `release.yml`, environment `pypi`) while the repository variable `PYPI_PUBLISH` is `true`; npm publishes while `NPM_PUBLISH` is `true`. A version number can go to PyPI and npm only once. To publish an existing release again: `gh workflow run release.yml -f tag=vX.Y.Z` (add `-f rebuild_image=true` to push its image again).
