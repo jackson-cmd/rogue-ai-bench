@@ -17,6 +17,7 @@ theme:
     - navigation.tabs
     - navigation.sections
     - navigation.top
+    - navigation.footer    # previous and next page at the bottom of each page
     - search.suggest
     - search.highlight
     - content.code.copy
@@ -40,6 +41,12 @@ plugins:
   - search:
       lang:
         - en
+
+# Header buttons that hide the left and right sidebars on every page
+extra_css:
+  - assets/layout.css
+extra_javascript:
+  - assets/layout.js
 
 markdown_extensions:
   - admonition

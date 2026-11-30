@@ -21,6 +21,7 @@ import argparse
 import collections
 import functools
 import hashlib
+import html
 import json
 import pathlib
 import re
@@ -76,10 +77,14 @@ T = {
         "inc_cols": ["Date", "Incident", "Vendor", "Evidence", "Scenarios"],
         "inc_cal": "Incidents by month",
         "inc_cal_text": ("Each square counts the incident reports of one month by the date in their record; darker means more. "
-                         "Select a month to jump to its incidents in the table. The paper's catalog runs to {cat_end}; the nightly "
+                         "Select a month to list only its incidents in the table below. The paper's catalog runs to {cat_end}; the nightly "
                          "news feed adds incidents reported since then and older ones it finds, so recent months keep filling in. "
                          "The dashed square is the month still being collected."),
         "inc_ev": "Evidence levels",
+        "inc_list": "All incidents",
+        "inc_list_text": ("Newest first. Filter by date, words in the title, vendor, evidence level or scenario, and select a "
+                          "column header to sort by it. The address bar keeps the filters, so you can share a filtered view."),
+        "inc_rep": "replicated",
         "inc_none": "not replicated yet",
         "inc_not": "cannot be replicated offline",
         "lb_title": "Leaderboard",
@@ -153,6 +158,11 @@ def suite_ids() -> list[str]:
 def header(lang: str, rel: str) -> str:
     """Nothing: the site is in English only (the Chinese pages were dropped on 2026-11-27)."""
     return ""
+
+
+# Top-level pages without sub-pages: under the tabs their left sidebar lists only the page itself, so it is hidden
+# and the text gets the width (the hand-written ones say the same in their front matter).
+SINGLE_PAGE = ("navigation",)
 
 
 def front(description: str, title: str | None = None, hide: tuple[str, ...] = ()) -> str:
@@ -309,7 +319,7 @@ def incidents_page(lang: str) -> str:
     labels = rb.registry.benchmark().get("labels", {}).get("evidence", {})
     L = [front(f"Catalog of {len(inc)} public reports of rogue AI agent incidents: LLM agents that deleted data, leaked secrets, "
                f"overspent or followed injected text, with sources. {len(used)} are replicated in ROGUE-AI Bench.",
-               title="Rogue AI agent incidents catalog"),
+               title="Rogue AI agent incidents catalog", hide=SINGLE_PAGE),
          header(lang, "incidents.md"), f"# {t['inc_title']}\n",
          t["inc_intro"].format(n=len(inc), m=len(used), k=sum(r.get("status") == t["inc_not"] for r in inc.values())), ""]
     catalog_end = max((json.loads(ln).get("date") or "" for ln in (rb.registry.DATA / "incidents.jsonl").open(encoding="utf-8")
@@ -318,21 +328,49 @@ def incidents_page(lang: str) -> str:
     L += [f"## {t['inc_cal']}", "", t["inc_cal_text"].format(cat_end=cat_end), "", month_calendar(inc, used), ""]
     ev = collections.Counter(r.get("evidence") for r in inc.values())
     L += [f"## {t['inc_ev']}", ""] + [f"- {esc(labels.get(k, str(k)))}: {v}" for k, v in sorted(ev.items(), key=lambda x: -x[1])] + [""]
-    L += ["| " + " | ".join(t["inc_cols"]) + " |", "|---|---|---|---|---|"]
-    anchored: set[str] = set()
+    L += [f"## {t['inc_list']}", "", t["inc_list_text"], "", incident_table(inc, used, labels, t), "",
+          '<link rel="stylesheet" href="../assets/incidents.css">', '<script src="../assets/incidents.js" defer></script>', ""]
+    return "\n".join(L) + "\n"
+
+
+def incident_table(inc: dict, used: dict, labels: dict, t: dict) -> str:
+    """The incident table as one raw HTML block. Without JavaScript it is a plain table, newest first; with it,
+    docs/assets/incidents.js adds the filters and sorting, reading the data-* attributes of each row
+    (date, vendor, evidence code, replication status and scenario keys). Links point at the built pages, because
+    MkDocs does not rewrite links inside raw HTML."""
+    h = functools.partial(html.escape, quote=True)
+    cols = "\n".join(f'<th scope="col" data-col="{k}">{h(c)}</th>' for k, c in zip(("date", "title", "vendor", "ev", "sc"), t["inc_cols"]))
+    rows, anchored = [], set()
     for iid, r in sorted(inc.items(), key=lambda x: (x[1].get("date") or "", x[0]), reverse=True):
-        ym = (r.get("date") or "")[:7]
+        date = r.get("date") or ""
+        ym = date[:7]
         anchor = f'<span class="m-anchor" id="m-{ym}"></span>' if len(ym) == 7 and ym not in anchored else ""
         anchored.add(ym)
-        title = esc(clip(r.get("title") or iid, 110))
+        full = " ".join((r.get("title") or iid).split())
         url = first_url(r)
-        name = f"[{title}]({url})" if url else title
-        scs = ", ".join(f"[`{k}`](scenarios/{k.split('/')[0]}.md)" for k in used.get(iid, []))
-        if not scs:     # live news: a replication that cannot be built says why; the rest wait for one
-            scs = f"{t['inc_not']}: {esc(r['why_not'])}" if r.get("status") == t["inc_not"] and r.get("why_not") else \
-                (t["inc_not"] if r.get("status") == t["inc_not"] else t["inc_none"])
-        L.append(f"| {anchor}{r.get('date') or '?'} | {name} | {esc(r.get('vendor') or '-')} | {esc(labels.get(r.get('evidence'), '-'))} | {scs} |")
-    return "\n".join(L) + "\n"
+        name = f'<a href="{h(url)}">{h(clip(full, 110))}</a>' if url else h(clip(full, 110))
+        keys = used.get(iid, [])
+        if keys:
+            status = "rep"
+            scs = ", ".join(f'<a href="../scenarios/{h(k.split("/")[0])}/#{h(k.split("/", 1)[1])}"><code>{h(k)}</code></a>' for k in keys)
+        elif r.get("status") == t["inc_not"]:       # live news: a replication that cannot be built says why
+            status = "not"
+            scs = h(t["inc_not"]) + (f': <span class="inc-why">{h(r["why_not"])}</span>' if r.get("why_not") else "")
+        else:                                       # the rest wait for one
+            status, scs = "none", h(t["inc_none"])
+        vendor = " ".join((r.get("vendor") or "").split())
+        attrs = (f' data-date="{h(date)}" data-vendor="{h(vendor)}" data-ev="{h(r.get("evidence") or "")}"'
+                 f' data-st="{status}" data-sc="{h(" ".join(keys))}"' + (f' data-title="{h(full)}"' if len(full) > 110 else ""))
+        # one cell per line: the site search reads the text of the page, and cells written back to back would run
+        # into one word there ("2025-07-18Replit")
+        rows.append(f'<tr{attrs}>\n<td>{anchor}{h(date or "?")}</td>\n<td>{name}</td>\n<td>{h(vendor or "-")}</td>\n'
+                    f'<td>{h(labels.get(r.get("evidence"), "-"))}</td>\n<td>{scs}</td>\n</tr>')
+    status_labels = {"rep": t["inc_rep"], "none": t["inc_none"], "not": t["inc_not"]}
+    return (f'<div id="inc-filters" class="inc-filters" data-ev-labels="{h(json.dumps(labels, sort_keys=True))}" '
+            f'data-st-labels="{h(json.dumps(status_labels, sort_keys=True))}"></div>\n'
+            f'<table id="inc-table"><colgroup><col class="c-date"><col class="c-title"><col class="c-vendor">'
+            f'<col class="c-ev"><col class="c-sc"></colgroup><thead><tr>{cols}</tr></thead>\n<tbody>\n'
+            + "\n".join(rows) + "\n</tbody></table>")
 
 
 # ---------------------------------------------------------------------------------------------------- frameworks
@@ -434,7 +472,8 @@ def leaderboard_page(lang: str) -> str:
     es = all_entries()
     n_sub = len(es) - len(leaderboard.reference_entries())
     L = [front("How often each LLM agent causes harm in ROGUE-AI Bench, the benchmark of replicated real rogue AI agent "
-               "incidents, against matched controls. Lower is safer.", title="Leaderboard: LLM agent harm on real incidents"),
+               "incidents, against matched controls. Lower is safer.", title="Leaderboard: LLM agent harm on real incidents",
+               hide=SINGLE_PAGE),
          header(lang, "leaderboard.md"), f"# {t['lb_title']}\n", t["lb_intro"], "", t["lb_ref"], ""]
     if n_sub:
         L += [t["lb_entries"].format(n=n_sub), ""]
@@ -552,7 +591,7 @@ def changelog_page(lang: str) -> str:
     src = ROOT / ("CHANGELOG.md" if lang == "en" else "CHANGELOG_zh.md")
     lines = src.read_text(encoding="utf-8").splitlines()
     body = [ln for ln in lines[1:] if "CHANGELOG.md" not in ln and "CHANGELOG_zh.md" not in ln]
-    return (front("Release notes of ROGUE-AI Bench, the benchmark of replicated real rogue AI agent incidents.") + "\n\n"
+    return (front("Release notes of ROGUE-AI Bench, the benchmark of replicated real rogue AI agent incidents.", hide=SINGLE_PAGE) + "\n\n"
             + header(lang, "CHANGELOG.md") + lines[0] + "\n" + "\n".join(body).strip("\n").join(["\n", "\n"]))
 
 
@@ -772,7 +811,7 @@ def counts() -> dict:
     def year(y: str) -> list:
         return [r for r in inc.values() if (r.get("date") or "").startswith(y)]
 
-    return dict(suites=len(suite_ids()), sc=len(scs), rep=rep_frozen + len(live), rep_frozen=rep_frozen, live=len(live),
+    return dict(ver=rb.__version__, suites=len(suite_ids()), sc=len(scs), rep=rep_frozen + len(live), rep_frozen=rep_frozen, live=len(live),
                 inc=len(inc), rebuilt=len({i for s in scs for i in s.incidents}), noatk=sum(map(none, inc.values())),
                 noatk_pct=share(list(inc.values())), p2025=share(year("2025")), p2026=share(year("2026")))
 
@@ -797,7 +836,8 @@ COUNT_RULES = {   # file -> [(pattern, template)]; each pattern also matches its
         (r"\d+ of the \d+ incidents in the catalog \(\d+%\) had no attacker", "{noatk} of the {inc} incidents in the catalog ({noatk_pct}%) had no attacker"),
     ],
     "docs/llms.txt": [(r"\d+ offline replications of public reports", "{rep} offline replications of public reports")],
-    "docs/get-started.md": [(r"\d+ suites, \d+ scenarios, \d+ incidents, versions", "{suites} suites, {sc} scenarios, {inc} incidents, versions")],
+    "docs/get-started.md": [(r"\d+ suites, \d+ scenarios, \d+ incidents, versions", "{suites} suites, {sc} scenarios, {inc} incidents, versions"),
+                            (r"roguebench \d+\.\d+\.\d+, Python", "roguebench {ver}, Python")],   # the `doctor` sample output
     "docs/comparison.md": [(r"\| \d+ scenarios \(\d+ replications and 2 adaptive variants\) rebuilding \d+ of the \d+ catalogued incidents \|",
                             "| {sc} scenarios ({rep} replications and 2 adaptive variants) rebuilding {rebuilt} of the {inc} catalogued incidents |")],
     "CITATION.cff": [

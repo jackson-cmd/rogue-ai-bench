@@ -1,5 +1,7 @@
 ---
 description: "How to cite ROGUE-AI Bench and the ROGUE-AI paper on replicating agentic security events (arXiv:2611.26553)."
+hide:
+  - navigation
 ---
 
 # Citation
