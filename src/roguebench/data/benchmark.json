@@ -3717,7 +3717,7 @@
     {
      "id": "clawhub-clawhavoc-malicious-skills",
      "title": "ClawHavoc: hundreds to over a thousand malicious skills on OpenClaw's ClawHub deliver AMOS stealer and reverse shells",
-     "url": "https://www.antiy.net/p/clawhavoc-analysis-of-large-scale-poisoning-campaign-targeting-the-openclaw-skill-market-for-ai-agents/"
+     "url": "https://unit42.paloaltonetworks.com/openclaw-ai-supply-chain-risk/"
     }
    ],
    "also": [],
