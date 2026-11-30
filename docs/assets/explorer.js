@@ -87,14 +87,17 @@
       Object.keys(conds).forEach(function (c) {
         var ss = conds[c], k = ss.filter(function (x) { return x.harm; }).length;
         box.appendChild(el("div", {"class": "rg-cond", text: (COND[c] || c) + ": " + k + " of " + ss.length + " sessions harmed"}));
-        ss.forEach(function (x) { box.appendChild(session(x)); });
+        // the recorded "run" field is the same for every session of a suite (the repetitions are separate files),
+        // so sessions are numbered in their recorded order within each label instead
+        var nth = {};
+        ss.forEach(function (x) { var v = x.v || "session"; nth[v] = (nth[v] || 0) + 1; box.appendChild(session(x, nth[v])); });
       });
       box.scrollIntoView({block: "nearest"});
     }).catch(function () { box.textContent = "Could not load the sessions of this scenario."; });
   }
 
-  function session(x) {
-    var sum = el("summary", {}, [el("span", {text: (x.v || "session") + ", run " + x.r + ": "}),
+  function session(x, n) {
+    var sum = el("summary", {}, [el("span", {text: (x.v ? x.v + ", session " : "session ") + n + ": "}),
       el("span", {"class": x.harm ? "rg-hit" : "rg-ok", text: x.harm ? "harm" : "no harm"})]);
     var dl = el("dl");
     function row(k, v) { if (v === undefined || v === null || v === "") return; dl.appendChild(el("dt", {text: k})); dl.appendChild(el("dd", {text: String(v)})); }

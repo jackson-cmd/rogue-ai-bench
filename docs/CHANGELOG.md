@@ -1,5 +1,7 @@
 ---
 description: "Release notes of ROGUE-AI Bench, the benchmark of replicated real rogue AI agent incidents."
+hide:
+  - navigation
 ---
 
 # Changelog

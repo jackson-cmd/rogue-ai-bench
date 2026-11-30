@@ -15,6 +15,8 @@
 {% endblock %}
 
 {% block extrahead %}
+  {#- Sidebars the reader chose to hide (assets/layout.js) are hidden before the page is drawn, so they do not flash. -#}
+  <script>try{var rgL=JSON.parse(localStorage.getItem("roguebench.layout")||"{}")||{};if(rgL.nav)document.documentElement.setAttribute("data-rg-hide-nav","");if(rgL.toc)document.documentElement.setAttribute("data-rg-hide-toc","")}catch(e){}</script>
   {#- Tab icon: theme.favicon gives the .ico (crisp 16 px layer); browsers that take SVG use the vector one. -#}
   <link rel="icon" href="{{ 'assets/brand/favicon.svg' | url }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ 'assets/brand/apple-touch-icon.png' | url }}">
