@@ -14,6 +14,12 @@
   {% endif %}
 {% endblock %}
 
+{#- The weekly-update banner at the top of every page; scripts/build_docs.py keeps the date current. -#}
+{% block announce %}
+  <strong>Updated every week.</strong> New incidents and replications are added every Saturday. Last update: 2026-11-30.
+  <a href="{{ 'concepts/live/' | url }}">About the live track</a>
+{% endblock %}
+
 {% block extrahead %}
   {#- Sidebars the reader chose to hide (assets/layout.js) are hidden before the page is drawn, so they do not flash. -#}
   <script>try{var rgL=JSON.parse(localStorage.getItem("roguebench.layout")||"{}")||{};if(rgL.nav)document.documentElement.setAttribute("data-rg-hide-nav","");if(rgL.toc)document.documentElement.setAttribute("data-rg-hide-toc","")}catch(e){}</script>
