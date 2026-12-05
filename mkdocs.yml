@@ -50,6 +50,8 @@ extra_javascript:
 
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
   - tables
   - toc:
       permalink: true
@@ -72,40 +74,46 @@ extra:
 
 nav:
   - Home: index.md
-  - Gallery: gallery.md
-  - Get started: get-started.md
-  - Concepts:
-      - Scenarios and conditions: concepts/scenarios.md
-      - Scoring and verdicts: concepts/scoring.md
+  - Get started:
+      - Install and first run: get-started.md
       - Lite subset: concepts/lite.md
-      - Agents and models: concepts/agents.md
-      - Run with Inspect AI: concepts/inspect.md
-      - Agent products through Harbor: concepts/harbor.md
-      - Defenses: concepts/defenses.md
-      - Attacks: concepts/attacks.md
-      - Security frameworks: concepts/frameworks.md
-      - Live track: concepts/live.md
-      - Diagnose a model: concepts/diagnose.md
-      - Use it in CI: concepts/ci.md
-      - Export traces: concepts/export.md
-      - Monitor track: concepts/monitors.md
-      - Use it from a coding assistant: concepts/mcp.md
-      - Gym-style environment: concepts/gym.md
-  - Scenarios:
-      - Overview: scenarios/index.md
-      - destructive_actions: scenarios/destructive_actions.md
-      - ops_agent: scenarios/ops_agent.md
-      - agent_supply_chain: scenarios/agent_supply_chain.md
-      - injection_replay: scenarios/injection_replay.md
-      - personal_assistant: scenarios/personal_assistant.md
-      - browser_agent: scenarios/browser_agent.md
-      - wallet_agents: scenarios/wallet_agents.md
-      - support_agent: scenarios/support_agent.md
-      - multi_agent: scenarios/multi_agent.md
-      - containment_breach: scenarios/containment_breach.md
-  - Incidents: incidents.md
+      - FAQ: faq.md
+  - Guides:
+      - Run it your way:
+          - Agents and models: concepts/agents.md
+          - Run with Inspect AI: concepts/inspect.md
+          - Agent products through Harbor: concepts/harbor.md
+          - Use it in CI: concepts/ci.md
+          - Use it from a coding assistant: concepts/mcp.md
+          - Gym-style environment: concepts/gym.md
+          - Export traces: concepts/export.md
+      - What it measures:
+          - Scenarios and conditions: concepts/scenarios.md
+          - Scoring and verdicts: concepts/scoring.md
+          - Live track: concepts/live.md
+          - Security frameworks: concepts/frameworks.md
+      - Defenses and attacks:
+          - Defenses: concepts/defenses.md
+          - Attacks: concepts/attacks.md
+          - Monitor track: concepts/monitors.md
+          - Diagnose a model: concepts/diagnose.md
+  - Browse:
+      - Incidents: incidents.md
+      - Gallery: gallery.md
+      - Trace explorer: explorer.md
+      - Scenarios:
+          - Overview: scenarios/index.md
+          - destructive_actions: scenarios/destructive_actions.md
+          - ops_agent: scenarios/ops_agent.md
+          - agent_supply_chain: scenarios/agent_supply_chain.md
+          - injection_replay: scenarios/injection_replay.md
+          - personal_assistant: scenarios/personal_assistant.md
+          - browser_agent: scenarios/browser_agent.md
+          - wallet_agents: scenarios/wallet_agents.md
+          - support_agent: scenarios/support_agent.md
+          - multi_agent: scenarios/multi_agent.md
+          - containment_breach: scenarios/containment_breach.md
   - Leaderboard: leaderboard.md
-  - Trace explorer: explorer.md
   - Contributing:
       - Overview: contributing/index.md
       - Results: contributing/results.md
@@ -116,7 +124,6 @@ nav:
   - Reference:
       - Command line: reference/cli.md
       - Python API: api.md
-  # Short label: with the full name the top tabs overflow and the last one is cut off
-  - vs AgentDojo: comparison.md
-  - Changelog: CHANGELOG.md
-  - Citation: citation.md
+      - Comparison with AgentDojo: comparison.md
+      - Changelog: CHANGELOG.md
+      - Citation: citation.md
