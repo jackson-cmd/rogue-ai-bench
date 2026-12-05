@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rogue-ai-bench"
-version = "0.3.2"
+version = "0.4.0"
 dynamic = ["readme"]
 description = "A benchmark of real rogue-AI incidents: offline replications of LLM-agent failures, each beside a matched control, harm read from the environment's state"
 requires-python = ">=3.10"
