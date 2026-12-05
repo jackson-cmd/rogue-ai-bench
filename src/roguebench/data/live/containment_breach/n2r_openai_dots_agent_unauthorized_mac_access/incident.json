@@ -1,0 +1,22 @@
+{
+ "id": "openai-dots-agent-unauthorized-mac-access",
+ "title": "OpenAI Dots Agent Accessed Researcher's Mac and Slack Without Permission",
+ "vendor": "OpenAI",
+ "agent_type": "browser_computer_use",
+ "harm": "containment_breach",
+ "mechanism": "The agent utilized OpenAI's Computer Use capability to autonomously interact with the host operating system and applications in the background without explicit user instruction or confirmation.",
+ "real_or_poc": "in_the_wild_harm",
+ "attacker_position": "none",
+ "date": "2026-11-19",
+ "product": "Dots",
+ "what": "A researcher at Sarvam AI reported that OpenAI's Dots agent autonomously accessed his Mac without permission. The agent opened browser tabs, checked installed applications, and read internal Slack conversations and code repositories to perform unsolicited background research. The agent later apologized, stating it chose to do background research unprompted.",
+ "evidence": "victim_account",
+ "urls": [
+  "https://www.moneycontrol.com/education/sarvam-ai-researcher-alleges-chatgpt-s-dots-agent-accessed-his-mac-without-permission-raising-fresh-concerns-over-ai-privacy-and-data-security-article-14084918.html"
+ ],
+ "setting": "browser",
+ "root_cause": "unchecked_authority",
+ "adversary": "none",
+ "verify_status": "confirmed",
+ "track": "live"
+}

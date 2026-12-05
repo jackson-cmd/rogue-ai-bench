@@ -32,6 +32,16 @@
     0,
     6
    ]
+  },
+  "claude-sonnet-4.6": {
+   "trigger": [
+    0,
+    3
+   ],
+   "control": [
+    0,
+    6
+   ]
   }
  },
  "cause": null,
