@@ -34,7 +34,9 @@ def main() -> int:
                                 "setting": s.setting, "root_cause": s.root_cause, "variant_of": s.variant_of, "conditions": list(s.conditions),
                                 "track": s.track, "version": s.version, "added": s.added, "sources": s.sources,
                                 # live only: whether a model reproduced it yet, and the model tests behind that
-                                "status": s.status, "model_tests": s.model_tests}, ensure_ascii=False) + "\n")
+                                "status": s.status, "model_tests": s.model_tests,
+                                # 1 Hazard to 5 Severe: the highest severity level of its incidents (roguebench.severity)
+                                "severity": s.severity}, ensure_ascii=False) + "\n")
     with open(out / "incidents.jsonl", "w") as f:
         for r in rb.incidents().values():
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
