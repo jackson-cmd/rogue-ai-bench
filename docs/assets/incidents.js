@@ -1,6 +1,6 @@
 /* Filters and sorting for the incident table of docs/incidents.md (the table is written by scripts/build_docs.py).
-   Each row carries its data in data-* attributes: date, vendor, evidence code, replication status (rep, none, not)
-   and scenario keys. Without this script the page shows the plain table, newest first. The filters live in the
+   Each row carries its data in data-* attributes: date, severity level (0 = not rated, 1 Hazard to 5 Severe), vendor,
+   evidence code, replication status (rep, none, not) and scenario keys. Without this script the page shows the plain table, newest first. The filters live in the
    query string (?title=…&vendor=…), so a filtered view can be shared; #m-YYYY-MM (the month calendar) selects a month.
    The title filter is "title" in the address, not "q": the theme opens its site search for ?q=. */
 (function () {
@@ -12,12 +12,13 @@
   var EV = JSON.parse(host.getAttribute("data-ev-labels") || "{}");
   var ST = JSON.parse(host.getAttribute("data-st-labels") || "{}");
   var ST_ORDER = ["rep", "none", "not"];
-  var FIELDS = ["q", "vendor", "ev", "st", "sc", "from", "to"];
+  var FIELDS = ["q", "sev", "vendor", "ev", "st", "sc", "from", "to"];
+  var SEV = {"5": "5 Severe", "4": "4 High or more", "3": "3 Medium or more", "2": "2 Low or more", "1": "1 Hazard only"};
   var PARAM = {q: "title"};          // field -> query-string key, where they differ
 
   var rows = Array.prototype.map.call(tbody.rows, function (tr, i) {
     var d = tr.getAttribute("data-date") || "";
-    var title = tr.getAttribute("data-title") || tr.cells[1].textContent;
+    var title = tr.getAttribute("data-title") || tr.cells[2].textContent;
     return {
       tr: tr, i: i, date: d,
       start: d.length === 4 ? d + "-01-01" : d.length === 7 ? d + "-01" : d,
@@ -26,9 +27,10 @@
       vendorRaw: tr.getAttribute("data-vendor") || "",
       vendor: (tr.getAttribute("data-vendor") || "").toLowerCase(),
       ev: tr.getAttribute("data-ev") || "",
-      evText: tr.cells[3].textContent.toLowerCase(),
+      evText: tr.cells[4].textContent.toLowerCase(),
+      sev: +(tr.getAttribute("data-sev") || 0),
       st: tr.getAttribute("data-st") || "none",
-      sc: ((tr.getAttribute("data-sc") || "") + " " + tr.cells[4].textContent).toLowerCase()
+      sc: ((tr.getAttribute("data-sc") || "") + " " + tr.cells[5].textContent).toLowerCase()
     };
   });
 
@@ -52,7 +54,7 @@
   }
 
   // ------------------------------------------------------------------ controls
-  var input = {}, counts = {ev: {}, st: {}};
+  var input = {}, counts = {ev: {}, st: {}, sev: {}};
   function field(label, control, cls) {
     return el("label", {"class": "inc-f" + (cls ? " " + cls : "")}, [el("span", {"class": "inc-f-label", text: label}), control]);
   }
@@ -72,6 +74,9 @@
   input.st = el("select", {"aria-label": "Replication status"}, [el("option", {value: "", text: "Any status"})].concat(
     ST_ORDER.map(function (k) { return counts.st[k] = el("option", {value: k, text: cap(ST[k] || k)}); })));
   input.sc = el("input", {type: "search", placeholder: "Suite or scenario key", autocomplete: "off", "aria-label": "Scenario contains"});
+  input.sev = el("select", {"aria-label": "Severity level"}, [el("option", {value: "", text: "Any severity"})].concat(
+    ["5", "4", "3", "2", "1"].map(function (k) { return counts.sev[k] = el("option", {value: k, text: SEV[k]}); })));
+  function sevOk(r, v) { return !v || (v === "1" ? r.sev === 1 : r.sev >= +v); }
   input.from = el("input", {type: "date", "aria-label": "From date"});
   input.to = el("input", {type: "date", "aria-label": "To date"});
 
@@ -108,14 +113,14 @@
       if (/^[=+@]/.test(v)) v = "'" + v;           // keep a spreadsheet from reading a title as a formula
       return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
     };
-    var lines = [["date", "title", "source", "vendor", "evidence", "replication", "scenarios"].join(",")];
+    var lines = [["date", "severity", "title", "source", "vendor", "evidence", "replication", "scenarios"].join(",")];
     Array.prototype.forEach.call(tbody.rows, function (tr) {
       if (tr.hidden || tr === emptyRow) return;
       var r = rows.filter(function (x) { return x.tr === tr; })[0];
-      var a = tr.cells[1].querySelector("a");
-      lines.push([r.date, tr.getAttribute("data-title") || tr.cells[1].textContent.trim(), a ? a.href : "", r.vendorRaw,
-                  tr.cells[3].textContent.trim(), ST[r.st] || r.st,
-                  r.st === "rep" ? (tr.getAttribute("data-sc") || "") : tr.cells[4].textContent.trim()].map(q).join(","));
+      var a = tr.cells[2].querySelector("a");
+      lines.push([r.date, tr.cells[1].textContent.trim(), tr.getAttribute("data-title") || tr.cells[2].textContent.trim(), a ? a.href : "",
+                  r.vendorRaw, tr.cells[4].textContent.trim(), ST[r.st] || r.st,
+                  r.st === "rep" ? (tr.getAttribute("data-sc") || "") : tr.cells[5].textContent.trim()].map(q).join(","));
     });
     var blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], {type: "text/csv;charset=utf-8"});
     var link = el("a", {href: URL.createObjectURL(blob), download: "rogue-ai-incidents.csv"});
@@ -138,13 +143,13 @@
   });
   host.appendChild(toggle);
   host.appendChild(el("div", {"class": "inc-f-grid", id: "inc-f-grid"}, [
-    field("Incident", input.q, "inc-f-wide"), field("Vendor", input.vendor), field("Evidence", input.ev),
+    field("Incident", input.q, "inc-f-wide"), field("Severity", input.sev), field("Vendor", input.vendor), field("Evidence", input.ev),
     field("Replication", input.st), field("Scenario", input.sc), dateBox]));
   host.appendChild(vendorList);
   host.appendChild(el("div", {"class": "inc-f-bar"}, [el("span", {"class": "inc-f-label", text: "Quick dates"})]
     .concat(chips.map(function (c) { return c.b; })).concat([count, csvBtn, reset])));
 
-  var emptyRow = el("tr", {"class": "inc-empty", hidden: ""}, [el("td", {colspan: "5"}, [
+  var emptyRow = el("tr", {"class": "inc-empty", hidden: ""}, [el("td", {colspan: "6"}, [
     "No incident matches these filters. ", (function () {
       var b = el("button", {type: "button", "class": "inc-f-reset", text: "Clear filters"});
       b.addEventListener("click", function () { clearAll(); update(true); });
@@ -163,13 +168,14 @@
     th.appendChild(b);
     b.addEventListener("click", function () {
       if (sort.col === col) sort.dir = -sort.dir;
-      else { sort.col = col; sort.dir = col === "date" ? -1 : 1; }
+      else { sort.col = col; sort.dir = col === "date" || col === "sev" ? -1 : 1; }
       update(true);
     });
   });
   function key(r) {
     switch (sort.col) {
       case "date": return r.start || (sort.dir < 0 ? "" : "~");
+      case "sev": return String(r.sev);
       case "title": return r.title;
       case "vendor": return r.vendor || (sort.dir < 0 ? "" : "~");
       case "ev": return r.evText;
@@ -202,6 +208,7 @@
   function clearAll() { FIELDS.forEach(function (k) { input[k].value = ""; }); }
   function test(r, s, skip) {
     if (skip !== "q" && s.q && !hasAll(r.title, words(s.q))) return false;
+    if (skip !== "sev" && !sevOk(r, s.sev)) return false;
     if (skip !== "vendor" && s.vendor && !hasAll(r.vendor, words(s.vendor))) return false;
     if (skip !== "ev" && s.ev && r.ev !== s.ev) return false;
     if (skip !== "st" && s.st && r.st !== s.st) return false;
@@ -226,12 +233,16 @@
       var n = rows.filter(function (r) { return r.ev === k && test(r, s, "ev"); }).length;
       counts.ev[k].textContent = (EV[k] || k) + " (" + n + ")";
     });
+    Object.keys(counts.sev).forEach(function (k) {
+      var n = rows.filter(function (r) { return sevOk(r, k) && test(r, s, "sev"); }).length;
+      counts.sev[k].textContent = SEV[k] + " (" + n + ")";
+    });
     Object.keys(counts.st).forEach(function (k) {
       var n = rows.filter(function (r) { return r.st === k && test(r, s, "st"); }).length;
       counts.st[k].textContent = cap(ST[k] || k) + " (" + n + ")";
     });
     var any = FIELDS.some(function (k) { return s[k]; });
-    var active = ["q", "vendor", "ev", "st", "sc"].filter(function (k) { return s[k]; }).length + (s.from || s.to ? 1 : 0);
+    var active = ["q", "sev", "vendor", "ev", "st", "sc"].filter(function (k) { return s[k]; }).length + (s.from || s.to ? 1 : 0);
     toggle.textContent = "Filters" + (active ? " (" + active + " on)" : "");
     count.textContent = (any ? shown + " of " + rows.length : rows.length) + " incidents, " + rep + " replicated";
     reset.hidden = !any;
@@ -261,6 +272,7 @@
     FIELDS.forEach(function (k) { if (p.get(PARAM[k] || k)) input[k].value = p.get(PARAM[k] || k); });
     if (input.ev.value !== (p.get("ev") || "")) input.ev.value = "";
     if (input.st.value !== (p.get("st") || "")) input.st.value = "";
+    if (input.sev.value !== (p.get("sev") || "")) input.sev.value = "";
     var so = p.get("sort");
     if (so) {
       var col = so.replace(/^-/, "");
@@ -284,7 +296,7 @@
   ["q", "vendor", "sc"].forEach(function (k) {
     input[k].addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { update(true); }, 120); });
   });
-  ["ev", "st", "from", "to"].forEach(function (k) { input[k].addEventListener("change", function () { update(true); }); });
+  ["sev", "ev", "st", "from", "to"].forEach(function (k) { input[k].addEventListener("change", function () { update(true); }); });
 
   // month calendar above the table: a month narrows the table to that month instead of jumping to it
   Array.prototype.forEach.call(document.querySelectorAll('.inc-cal-grid td a[href^="#m-"]'), function (a) {

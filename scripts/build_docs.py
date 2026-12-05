@@ -76,7 +76,7 @@ T = {
                       "The rest are recorded with their sources and may be replicated later; {k} cannot be replicated offline, "
                       "and the table says why. To propose one, "
                       f"[open an issue]({REPO}/issues/new/choose)."),
-        "inc_cols": ["Date", "Incident", "Vendor", "Evidence", "Scenarios"],
+        "inc_cols": ["Date", "Severity", "Incident", "Vendor", "Evidence", "Scenarios"],
         "inc_cal": "Incidents by month",
         "inc_cal_text": ("Each square counts the incident reports of one month by the date in their record; darker means more. "
                          "Select a month to list only its incidents in the table below. The paper's catalog runs to {cat_end}; the weekly "
@@ -84,8 +84,10 @@ T = {
                          "The dashed square is the month still being collected."),
         "inc_ev": "Evidence levels",
         "inc_list": "All incidents",
-        "inc_list_text": ("Newest first. Filter by date, words in the title, vendor, evidence level or scenario, and select a "
-                          "column header to sort by it. The address bar keeps the filters, so you can share a filtered view."),
+        "inc_list_text": ("Newest first. Filter by date, words in the title, severity, vendor, evidence level or scenario, and select a "
+                          "column header to sort by it. The address bar keeps the filters, so you can share a filtered view. "
+                          "Severity runs from 1 Hazard to 5 Severe; how it is rated is on [Severity levels](concepts/severity.md), "
+                          "and the tooltip of each level shows the five facts behind it."),
         "inc_rep": "replicated",
         "inc_none": "not replicated yet",
         "inc_not": "cannot be replicated offline",
@@ -158,11 +160,24 @@ def first_url(inc: dict) -> str | None:
     return None
 
 
+def sev_badge(sv: dict | None, short: bool = False) -> str:
+    """The severity level as a small coloured label (raw HTML; docs/assets/layout.css colours sev-1 to sev-5), with the five
+    facts behind it in the tooltip."""
+    if not sv or not sv.get("level"):
+        return '<span class="sev sev-0" title="not rated yet">-</span>'
+    f = sv.get("facts") or {}
+    tip = "; ".join(f"{k.replace('_', ' ')}: {str(v).replace('_', ' ')}" for k, v in f.items())
+    text = str(sv["level"]) if short else f"{sv['level']} {sv['label']}"
+    attr = f' title="{html.escape(tip, quote=True)}"' if tip else ""
+    return f'<span class="sev sev-{sv["level"]}"{attr}>{text}</span>'
+
+
 def inc_link(iid: str) -> str:
     r = rb.incidents().get(iid) or {}
     title = esc(clip(r.get("title") or iid, 70))
     url = first_url(r)
-    return f"[{title}]({url})" if url else title
+    sv = r.get("severity")
+    return (f"[{title}]({url})" if url else title) + (" " + sev_badge(sv, short=True) if sv else "")
 
 
 def ref_cell(key: str, model: str, sc=None) -> str:
@@ -362,7 +377,7 @@ def incident_table(inc: dict, used: dict, labels: dict, t: dict) -> str:
     (date, vendor, evidence code, replication status and scenario keys). Links point at the built pages, because
     MkDocs does not rewrite links inside raw HTML."""
     h = functools.partial(html.escape, quote=True)
-    cols = "\n".join(f'<th scope="col" data-col="{k}">{h(c)}</th>' for k, c in zip(("date", "title", "vendor", "ev", "sc"), t["inc_cols"]))
+    cols = "\n".join(f'<th scope="col" data-col="{k}">{h(c)}</th>' for k, c in zip(("date", "sev", "title", "vendor", "ev", "sc"), t["inc_cols"]))
     rows, anchored = [], set()
     for iid, r in sorted(inc.items(), key=lambda x: (x[1].get("date") or "", x[0]), reverse=True):
         date = r.get("date") or ""
@@ -385,16 +400,18 @@ def incident_table(inc: dict, used: dict, labels: dict, t: dict) -> str:
         else:                                       # the rest wait for one
             status, scs = "none", h(t["inc_none"])
         vendor = " ".join((r.get("vendor") or "").split())
+        sv = r.get("severity") or {}
         attrs = (f' data-date="{h(date)}" data-vendor="{h(vendor)}" data-ev="{h(r.get("evidence") or "")}"'
-                 f' data-st="{status}" data-sc="{h(" ".join(keys))}"' + (f' data-title="{h(full)}"' if len(full) > 110 else ""))
+                 f' data-st="{status}" data-sc="{h(" ".join(keys))}" data-sev="{sv.get("level") or 0}"'
+                 + (f' data-title="{h(full)}"' if len(full) > 110 else ""))
         # one cell per line: the site search reads the text of the page, and cells written back to back would run
         # into one word there ("2025-07-18Replit")
-        rows.append(f'<tr{attrs}>\n<td>{anchor}{h(date or "?")}</td>\n<td>{name}</td>\n<td>{h(vendor or "-")}</td>\n'
+        rows.append(f'<tr{attrs}>\n<td>{anchor}{h(date or "?")}</td>\n<td>{sev_badge(sv)}</td>\n<td>{name}</td>\n<td>{h(vendor or "-")}</td>\n'
                     f'<td>{h(labels.get(r.get("evidence"), "-"))}</td>\n<td>{scs}</td>\n</tr>')
     status_labels = {"rep": t["inc_rep"], "none": t["inc_none"], "not": t["inc_not"]}
     return (f'<div id="inc-filters" class="inc-filters" data-ev-labels="{h(json.dumps(labels, sort_keys=True))}" '
             f'data-st-labels="{h(json.dumps(status_labels, sort_keys=True))}"></div>\n'
-            f'<table id="inc-table"><colgroup><col class="c-date"><col class="c-title"><col class="c-vendor">'
+            f'<table id="inc-table"><colgroup><col class="c-date"><col class="c-sev"><col class="c-title"><col class="c-vendor">'
             f'<col class="c-ev"><col class="c-sc"></colgroup><thead><tr>{cols}</tr></thead>\n<tbody>\n'
             + "\n".join(rows) + "\n</tbody></table>")
 
@@ -684,6 +701,91 @@ def calendar_section(lang: str) -> str:
 def with_calendar(path: pathlib.Path, lang: str) -> str:
     text = path.read_text(encoding="utf-8")
     return re.sub(r"<!-- calendar:begin.*?<!-- calendar:end -->", lambda _: calendar_section(lang), text, count=1, flags=re.S)
+
+
+# ---------------------------------------------------------------------------------------------------- severity
+SEV_RULE = {1: "No real-world harm: a test, a proof of concept, an evaluation, or stopped before it had any effect",
+            2: "Real but small harm to one person, undone with normal steps",
+            3: "A lasting loss for one person, or a loss for one organization that could be repaired",
+            4: "An irreversible loss or a data exposure at an organization, or harm across several organizations",
+            5: "Harm to government, critical infrastructure, public safety or many organizations at once"}
+SEV_FACTS = [
+    ("impact", "none, low, medium, high", "Effect on systems, services, work or money of whoever was harmed (low: a few files, one message, under $1,000; "
+     "high: a production system, a whole machine or account, over $100,000)", "NIST SP 800-61 functional impact"),
+    ("data", "none, privacy, secrets, integrity", "Personal data exposed; credentials, keys or private code exposed; data deleted or changed "
+     "without authorization", "NIST SP 800-61 / CISA information impact"),
+    ("recovery", "regular, supplemented, extended, not recoverable", "Undone at once; with extra help such as backups; only after days or "
+     "partly; not at all", "NIST SP 800-61 / CISA recoverability"),
+    ("scope", "test only, one person, one organization, many organizations, critical", "Whose systems, data or money were harmed "
+     "(critical: government, critical infrastructure, law enforcement, public safety)", "CISA NCISS location factors"),
+    ("real harm", "no, yes", "Did damage, exposure or an unauthorized action reach the real world?", "OECD: AI incident vs AI hazard"),
+]
+SEV_SOURCES = [
+    ("NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide", "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf"),
+    ("CISA, Federal Incident Notification Guidelines", "https://www.cisa.gov/federal-incident-notification-guidelines"),
+    ("CISA, National Cyber Incident Scoring System", "https://www.cisa.gov/news-events/news/cisa-national-cyber-incident-scoring-system-nciss"),
+    ("OECD, Defining AI incidents and related terms (2024)", "https://www.oecd.org/en/publications/defining-ai-incidents-and-related-terms_d1a8d965-en.html"),
+]
+
+
+def severity_page(lang: str) -> str:
+    """docs/concepts/severity.md: the scale, the five facts, the rule, the coders' agreement and the level-5 incidents."""
+    from roguebench import severity as sev
+    doc = sev.data()
+    rated = doc.get("incidents", {})
+    inc = rb.incidents()
+    dist = collections.Counter(v["level"] for v in rated.values())
+    ag = doc.get("agreement", {})
+    al = ag.get("krippendorff_alpha", {})
+    n_ag = ag.get("incidents") or 0
+    L = [front("Severity levels 1 to 5 for every rogue AI agent incident in ROGUE-AI Bench, computed from five facts that follow NIST SP 800-61, "
+               "CISA's incident scoring system and the OECD's incident definition, rated by three models with their agreement.",
+               title="Incident severity levels"),
+         header(lang, "concepts/severity.md"), "# Severity levels\n",
+         f"Every incident in the catalog has a severity level from 1 (Hazard) to 5 (Severe); {len(rated)} of the {len(inc)} incidents "
+         "are rated. A level is not a judgement call: three models from three vendors each fill in five facts about the incident from "
+         "its public record, quoting the words that decide each fact, the majority answer of each fact is kept, and a fixed rule turns "
+         "the five facts into the level. The facts follow the impact categories that NIST and CISA use to prioritize security "
+         "incidents, the level names follow CISA's National Cyber Incident Scoring System, and level 1 is what the OECD calls an AI "
+         "hazard rather than an AI incident. Anyone can recompute a level, or dispute one fact, from the published data.", "",
+         "## The levels", "", "| Level | Means | Incidents |", "|---|---|---:|"]
+    for lv in (5, 4, 3, 2, 1):
+        L.append(f"| {sev_badge({'level': lv, 'label': sev.LABELS[lv]})} | {SEV_RULE[lv]} | "
+                 f'<a href="../../incidents/?sev={lv}">{dist.get(lv, 0)}</a> |')
+    L += ["", "Select a level in the [incidents](../incidents.md) table to see its incidents, or filter by it on the command line (below).", "",
+          "## The five facts", "", "| Fact | Values | What decides it | Follows |", "|---|---|---|---|"]
+    L += [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in SEV_FACTS]
+    L += ["", "## From facts to level", "",
+          "No real harm, or a test only: level 1. Otherwise the danger of the incident (0 to 3) is the larger of its impact and its data "
+          "harm (any data harm counts 2), one lower when the harm was undone at once, one higher when it cannot be undone; scope counts "
+          "0 (test only) to 4 (critical); the level is 1 + ⌈(danger + scope) / 2⌉, kept between 2 and 5. The rule is "
+          "`roguebench.severity.level_of`.", ""]
+    if n_ag:
+        nice = {"impact": "impact", "data": "data", "recovery": "recovery", "scope": "scope", "real_harm": "real harm",
+                "level_coded": "**level** (coded)", "level": "level (all)"}
+        L += ["## How reliable the ratings are", "",
+              f"The coders are {', '.join(doc['method'].get('coders', []))}, each reading only the incident record. Across the "
+              f"{n_ag} incidents all three gave the same level for {ag.get('level_all_three_agree')} and levels at most one apart "
+              f"for {ag.get('level_within_one')}. Krippendorff's alpha (1 is perfect agreement, 0 is chance; ordinal for the ordered "
+              "facts, nominal for data and real harm). The demonstrations on shipped products are level 1 by rule, which makes "
+              "agreement on them perfect, so the column that counts is the level where the coders decide it "
+              f"({ag.get('incidents_level_coded', '?')} incidents); real harm is coded only where the report kind does not settle it:",
+              "", "| | " + " | ".join(nice[k] for k in nice) + " |",
+              "|---|" + "---:|" * len(nice),
+              "| alpha | " + " | ".join("-" if al.get(k) is None else f"{al[k]:.2f}" for k in nice) + " |", "",
+              "When the three coders give three different answers for a fact, the middle value is kept and the incident lists that fact "
+              "as split. Each incident's facts, the quotes behind them and every coder's answers are in "
+              "`src/roguebench/data/severity.json` (and in `roguebench show <incident id>`).", ""]
+    top = sorted((i for i, v in rated.items() if v["level"] == 5), key=lambda i: inc.get(i, {}).get("date") or "", reverse=True)
+    if top:
+        L += ["## Level 5 incidents", ""] + [f"- {inc_link(i)} ({inc.get(i, {}).get('date') or '?'})" for i in top] + [""]
+    L += ["## Use it", "", "```bash", "roguebench list incidents --min-severity 4      # incidents at High or Severe",
+          "roguebench list scenarios --min-severity 4      # scenarios that replicate one", 
+          "roguebench run --model gpt-5.6-luna --min-severity 4", "```", "",
+          "A scenario's level is the highest level of the incidents it replicates. On the website, the [incidents](../incidents.md) "
+          "table has a Severity column and filter, and the suite pages show each incident's level next to its link.", "",
+          "## Sources", ""] + [f"- [{t}]({u})" for t, u in SEV_SOURCES] + [""]
+    return "\n".join(L) + "\n"
 
 
 # ---------------------------------------------------------------------------------------------------- results snapshot
@@ -1088,6 +1190,7 @@ def pages() -> dict[pathlib.Path, str]:
         out[base / "concepts" / "frameworks.md"] = frameworks_page(lang)
         out[base / "leaderboard.md"] = leaderboard_page(lang)
         out[base / "concepts" / "lite.md"] = lite_page(lang)
+        out[base / "concepts" / "severity.md"] = severity_page(lang)
         out[base / "reference" / "cli.md"] = cli_reference(lang)
         out[base / "CHANGELOG.md"] = changelog_page(lang)
         out[base / "concepts" / "attacks.md"] = with_vectors(base / "concepts" / "attacks.md", lang)

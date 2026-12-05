@@ -45,10 +45,11 @@
 .md-typeset .md-typeset__table:has(> #inc-table) { display: block; }
 .md-typeset #inc-table { display: table; width: 100%; table-layout: fixed; }
 .md-typeset #inc-table col.c-date { width: 6.6em; }
-.md-typeset #inc-table col.c-title { width: 38%; }
-.md-typeset #inc-table col.c-vendor { width: 14%; }
-.md-typeset #inc-table col.c-ev { width: 14%; }
-.md-typeset #inc-table col.c-sc { width: 26%; }
+.md-typeset #inc-table col.c-sev { width: 6.4em; }
+.md-typeset #inc-table col.c-title { width: 36%; }
+.md-typeset #inc-table col.c-vendor { width: 13%; }
+.md-typeset #inc-table col.c-ev { width: 13%; }
+.md-typeset #inc-table col.c-sc { width: 24%; }
 .md-typeset #inc-table td { overflow-wrap: anywhere; vertical-align: top; }
 .md-typeset #inc-table td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .md-typeset #inc-table tr[hidden] { display: none; }

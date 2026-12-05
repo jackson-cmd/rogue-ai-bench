@@ -83,7 +83,7 @@ The benchmark has 10 suites and 214 scenarios: 212 replications of incidents tha
 
     ---
 
-    [Leaderboard](leaderboard.md) · [Scenarios and conditions](concepts/scenarios.md) · [Scoring and verdicts](concepts/scoring.md) · [Live track](concepts/live.md) · [OWASP tags](concepts/frameworks.md) · [Trace explorer](explorer.md)
+    [Leaderboard](leaderboard.md) · [Severity levels](concepts/severity.md) · [Scenarios and conditions](concepts/scenarios.md) · [Scoring and verdicts](concepts/scoring.md) · [Live track](concepts/live.md) · [OWASP tags](concepts/frameworks.md) · [Trace explorer](explorer.md)
 
 -   **Go deeper**
 
