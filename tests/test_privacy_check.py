@@ -24,6 +24,20 @@ def test_public_uses_of_the_handle_pass():
     assert HANDLE not in public(f'{{"maintainers": ["{HANDLE}"]}}', HANDLE, "glama.json")
 
 
+def test_credential_names_are_read_from_the_file_name():
+    spec = importlib.util.spec_from_file_location("privacy_check", ROOT / "tools" / "privacy_check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    bad = lambda p: bool(mod.BAD_NAMES.search(p)) and not mod.ALLOWED_NAMES.search(p)  # noqa: E731
+    for p in ("src/roguebench/data/live/browser_agent/n2r_state_agency_token_bypass/meta.json",
+              "src/roguebench/data/live/containment_breach/n2r_secret_store_escape/incident.json",
+              "docs/cookie_banner_incident/notes.txt"):
+        assert not bad(p), p
+    for p in ("token.json", "data/github_token.txt", ".env", "config/.env.local", "cookies.json", "client_secret.json",
+              "my_secret_notes.md", "secrets/app.yaml", "deploy/.secrets/x.cfg", "password.txt", "cache/state.sqlite", "certs/server.pem"):
+        assert bad(p), p
+
+
 def test_the_same_name_elsewhere_is_still_caught():
     public = _check()
     assert HANDLE in public(f'{{"maintainers": ["{HANDLE}"]}}', HANDLE, "package.json")

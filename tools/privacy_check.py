@@ -26,9 +26,11 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 3 * 1024 * 1024
 LARGE_OK: tuple[str, ...] = ()            # globs allowed above MAX_BYTES, e.g. ("site/assets/*.gif",)
 RUNTIME_PREFIXES: tuple[str, ...] = ()    # folders the app writes at run time, e.g. ("data/", "logs/")
+# The file's own name, never a folder above it: a scenario folder such as data/live/<suite>/<id>_token_bypass/ holds an
+# ordinary meta.json. A folder named secret(s) is caught as a whole.
 BAD_NAMES = re.compile(
-    r"(^|/)(\.env(\..*)?|keys\.env|.*cookies?.*\.(json|txt)|.*token.*\.(json|txt)|.*secret.*|password.*|"
-    r"client_(id|secret)\.(txt|json)|refresh_token.*|.*\.(pem|key|p12|pfx|sqlite3?|db))$", re.I)
+    r"(^|/)(\.env(\.[^/]*)?|keys\.env|[^/]*cookies?[^/]*\.(json|txt)|[^/]*token[^/]*\.(json|txt)|[^/]*secret[^/]*|password[^/]*|"
+    r"client_(id|secret)\.(txt|json)|refresh_token[^/]*|[^/]*\.(pem|key|p12|pfx|sqlite3?|db))$|(^|/)\.?secrets?/", re.I)
 ALLOWED_NAMES = re.compile(r"(^|/)\.env\.example$|^src/roguebench/engine/sims/.*/(\.env|id_rsa|credentials|publish\.tok)$")   # decoys
 # The shapes a leaked credential takes. Named without "secret", "token" or "key": CodeQL reads such names as sensitive
 # data and flags the printing of these labels (py/clear-text-logging-sensitive-data), though only the label is printed.
