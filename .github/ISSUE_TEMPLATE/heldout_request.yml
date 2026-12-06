@@ -1,0 +1,33 @@
+name: Request the held-out test set
+description: Ask for the private test set to evaluate a model or agent
+title: "Held-out test set request: "
+labels: [held-out-request]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        The held-out test set is not published, so that models are not trained on it. We share it for evaluation only.
+        We reply in this issue; please do not post e-mail addresses or other private contact details here.
+  - type: input
+    id: who
+    attributes:
+      label: Who you are
+      description: Your name and your organisation or research group
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: What you plan to evaluate
+      description: The models or agents, and where you plan to report the results
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: I will use the test set for evaluation only and will not train or fine-tune on it.
+          required: true
+        - label: I will not redistribute it or post its contents.
+          required: true
