@@ -156,7 +156,21 @@ def scenarios(suite: str | None = None, track: str | None = None, variants: bool
     return [s for s in out if variants or not s.variant_of]
 
 
+@functools.lru_cache(maxsize=1)
+def aliases() -> dict:
+    """Old scenario key -> current key. Live scenarios released before 2026-12-13 carried the builder's `n2r_` prefix (and one a
+    date suffix) in their names; they were renamed, and the old keys keep working wherever a key is accepted."""
+    p = LIVE / "aliases.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def canonical(key: str) -> str:
+    """The current key of a scenario named by an old key (see `aliases`); any other key unchanged."""
+    return aliases().get(key, key)
+
+
 def scenario(key: str) -> Scenario:
+    key = canonical(key)
     for s in _all():
         if s.key == key:
             return s
