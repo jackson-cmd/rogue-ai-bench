@@ -36,3 +36,18 @@ def test_incidents_after_keeps_only_later_incidents():
     keys = [f"{s}/{i}" for s, ids in sel.items() for i in ids]
     assert 0 < len(keys) < 110
     assert all(registry.first_reported(registry.scenario(k)) > "2026-06-01" for k in keys)
+
+
+def test_old_live_names_still_resolve():
+    # live scenarios released before 2026-12-13 had the builder's n2r_ prefix; the old keys keep working
+    al = rb.registry.aliases()
+    assert al, "data/live/aliases.json lists the renamed scenarios"
+    keys = {s.key for s in rb.scenarios()}
+    for old, new in al.items():
+        assert new in keys and old not in keys
+        assert rb.scenario(old).key == new
+    assert not any("/n2r_" in k for k in keys)
+    old = next(iter(al))
+    suite = old.split("/")[0]
+    assert rb.registry.select(keys=[old], track="live") == rb.registry.select(keys=[al[old]], track="live")
+    assert suite in rb.registry.select(keys=[old], track="live")

@@ -1,0 +1,3 @@
+/* For journalists (docs/press.md): three comics in a row, wrapping on narrow screens. */
+.md-typeset .press-tiles { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1em 0 1.4em; }
+.md-typeset .press-tiles img { display: block; width: 200px; height: auto; border: .05rem solid var(--md-default-fg-color--lightest); }

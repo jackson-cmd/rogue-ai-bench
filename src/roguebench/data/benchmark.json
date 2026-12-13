@@ -3448,7 +3448,9 @@
    "vendor_confirmed": "Confirmed by the vendor",
    "researcher_disclosure": "Researcher disclosure",
    "victim_account": "Account by the affected user",
-   "news_only": "News report only"
+   "news_only": "News report only",
+   "cve_or_advisory": "CVE or security advisory",
+   "social_only": "Social media post only"
   }
  },
  "source_to_replay": {

@@ -319,4 +319,10 @@
     if (document.readyState === "complete") go(); else window.addEventListener("load", go);
     requestAnimationFrame(go);
   }
+  // a link to one incident (#<incident id>): the filters above the table were added after the browser scrolled, so scroll again
+  var row = location.hash.length > 1 && !/^#m-/.test(location.hash) ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (row && row.parentNode && row.parentNode.parentNode === table) {
+    var show = function () { row.scrollIntoView({block: "center"}); };
+    if (document.readyState === "complete") show(); else window.addEventListener("load", show);
+  }
 })();

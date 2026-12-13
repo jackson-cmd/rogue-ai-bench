@@ -72,3 +72,6 @@
   .md-typeset #inc-table { table-layout: auto; min-width: 40rem; }
   .md-typeset .md-typeset__table:has(> #inc-table) { display: inline-block; }
 }
+/* A link to one incident (incidents/#<id>) marks its row. */
+#inc-table tr:target > td { background: var(--md-accent-fg-color--transparent); }
+#inc-table tr { scroll-margin-top: 5rem; }
