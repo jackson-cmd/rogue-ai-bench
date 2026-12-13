@@ -1221,6 +1221,16 @@ def _case_runs(iid: str) -> str:
             f"In the matched controls without the hazard, {ch} of {cn} sessions were harmful.")
 
 
+def _paper() -> dict:
+    """The paper as CITATION.cff's preferred-citation gives it: authors ("A, B and C"), title, arXiv id, url."""
+    t = (ROOT / "CITATION.cff").read_text().split("preferred-citation:", 1)[1]
+    names = [f"{g} {f}" for g, f in re.findall(r"given-names:\s*(.+?)\s*\n\s*family-names:\s*(.+?)\s*$", t, re.M)]
+    return {"authors": ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names),
+            "title": re.search(r'^\s*title:\s*"(.+)"', t, re.M)[1],
+            "arxiv": re.search(r'value:\s*"arXiv:([^"]+)"', t)[1],
+            "url": re.search(r'^\s*url:\s*"(.+)"', t, re.M)[1]}
+
+
 def press_page() -> str:
     c = counts()
     inc = rb.incidents()
@@ -1232,6 +1242,7 @@ def press_page() -> str:
     repeated_any = sum(1 for s in live if any((v.get("trigger") or [0])[0] and not (v.get("control") or [0])[0]
                                               for v in (s.model_tests or {}).values()))
     first = min((r.get("date") or "9999") for r in inc.values())
+    pp = _paper()
     L = [front("For journalists: what ROGUE-AI Bench is, this week's numbers, five incidents and what the models did when they "
                "were replayed, how to read the numbers, images you may reuse, and how to reach the authors.",
                title="For journalists"),
@@ -1239,9 +1250,17 @@ def press_page() -> str:
          "ROGUE-AI Bench collects public reports of AI agents that caused harm, such as deleting a production database, wiping a "
          "drive, leaking secrets, spending money or following text that an attacker planted. It rebuilds each incident as an offline "
          "test and checks whether current models make the same mistake again. It comes from the paper "
-         "[\"Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI)\"](https://arxiv.org/abs/2611.26553) "
-         "and is updated every Saturday.", "",
+         f"[\"{pp['title']}\"]({pp['url']}) and is updated every Saturday. The [citation page](citation.md) has BibTeX "
+         "and the archived releases.", "",
          f"The numbers on this page are as of {c['updated']} and change with each weekly update.", "",
+         "## Authors and paper", "",
+         "To name the work in an article, copy this:", "",
+         '<div class="press-copy" markdown>', "",
+         "```text",
+         f"{pp['authors']}. \"{pp['title']}.\" arXiv:{pp['arxiv']}, 2026. {pp['url']}",
+         f"Benchmark and data: ROGUE-AI Bench, {SITE}",
+         "```", "",
+         "</div>", "",
          "## The numbers", "",
          f"- **{c['inc']} incidents** reported in public since {_when(first[:7])} are in the catalog, each with its sources "
          "([all incidents](incidents.md)).",
@@ -1289,10 +1308,7 @@ def press_page() -> str:
           "A [preview image](assets/social-card.png) of the project is also available.", ""]
     if PRESS_COVERAGE:
         L += ["## Coverage of the paper", ""] + [f"- [{esc(o)}]({u}), {d}" for o, d, u in PRESS_COVERAGE] + [""]
-    L += ["## The paper and how to cite it", "",
-          "[arXiv 2611.26553](https://arxiv.org/abs/2611.26553). The [citation page](citation.md) has BibTeX and the archived "
-          "releases.", "",
-          "## Contact", ""]
+    L += ["## Contact", ""]
     if PRESS_CONTACT:
         L.append(f"Questions from the press: write to [{PRESS_CONTACT}](mailto:{PRESS_CONTACT}).")
     else:
