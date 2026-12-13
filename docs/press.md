@@ -92,7 +92,7 @@ News coverage may reuse the comics in the [gallery](gallery.md), the tables on t
 
 ## Contact
 
-Questions from the press: e-mail Mengxiao Wang at **jacksonwang [at] tamu [dot] edu**. You can also [open an issue](https://github.com/jackson-cmd/rogue-ai-bench/issues/new?title=Press%20question%3A%20) on GitHub; issues are public.
+Questions from the press: e-mail at jacksonwang [at] tamu [dot] edu. You can also [open an issue](https://github.com/jackson-cmd/rogue-ai-bench/issues/new?title=Press%20question%3A%20) on GitHub; issues are public.
 
 <link rel="stylesheet" href="../assets/press.css">
 

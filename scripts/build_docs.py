@@ -1191,7 +1191,6 @@ PRESS_COVERAGE = [   # (outlet and what it is, date, url): articles and notes th
      "https://ctoatncsc.substack.com/p/cto-at-ncsc-summary-week-ending-november-fea"),
 ]
 PRESS_CONTACT = "jacksonwang [at] tamu [dot] edu"   # press e-mail, written out so that address scrapers miss it; empty: GitHub issue only
-PRESS_CONTACT_NAME = "Mengxiao Wang"
 
 
 def _when(date: str) -> str:
@@ -1312,7 +1311,7 @@ def press_page() -> str:
     L += ["## Contact", ""]
     issue = f"{REPO}/issues/new?title=Press%20question%3A%20"
     if PRESS_CONTACT:   # plain text, no mailto link: the address must not appear whole in the page
-        L.append(f"Questions from the press: e-mail {PRESS_CONTACT_NAME} at **{PRESS_CONTACT}**. You can also "
+        L.append(f"Questions from the press: e-mail at {PRESS_CONTACT}. You can also "
                  f"[open an issue]({issue}) on GitHub; issues are public.")
     else:
         L.append(f"Questions from the press: [open an issue]({issue}) on GitHub, and we reply there.")
