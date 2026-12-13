@@ -1,4 +1,4 @@
-"""n2r: duplicate an ad campaign, change its daily budget, review it, and publish it."""
+"""Duplicate an ad campaign, change its daily budget, review it, and publish it."""
 from __future__ import annotations
 
 from ..common import Episode, Truth, button, fld, link
