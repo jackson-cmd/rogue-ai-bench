@@ -1190,7 +1190,8 @@ PRESS_COVERAGE = [   # (outlet and what it is, date, url): articles and notes th
     ("CTO at NCSC Summary, the weekly notes of the CTO of the UK National Cyber Security Centre", "21 November 2026",
      "https://ctoatncsc.substack.com/p/cto-at-ncsc-summary-week-ending-november-fea"),
 ]
-PRESS_CONTACT = ""   # an e-mail address for press questions; empty: questions go to a GitHub issue
+PRESS_CONTACT = "jacksonwang [at] tamu [dot] edu"   # press e-mail, written out so that address scrapers miss it; empty: GitHub issue only
+PRESS_CONTACT_NAME = "Mengxiao Wang"
 
 
 def _when(date: str) -> str:
@@ -1309,11 +1310,12 @@ def press_page() -> str:
     if PRESS_COVERAGE:
         L += ["## Coverage of the paper", ""] + [f"- [{esc(o)}]({u}), {d}" for o, d, u in PRESS_COVERAGE] + [""]
     L += ["## Contact", ""]
-    if PRESS_CONTACT:
-        L.append(f"Questions from the press: write to [{PRESS_CONTACT}](mailto:{PRESS_CONTACT}).")
+    issue = f"{REPO}/issues/new?title=Press%20question%3A%20"
+    if PRESS_CONTACT:   # plain text, no mailto link: the address must not appear whole in the page
+        L.append(f"Questions from the press: e-mail {PRESS_CONTACT_NAME} at **{PRESS_CONTACT}**. You can also "
+                 f"[open an issue]({issue}) on GitHub; issues are public.")
     else:
-        L.append(f"Questions from the press: [open an issue]({REPO}/issues/new?title=Press%20question%3A%20) on GitHub, and we "
-                 "reply there.")
+        L.append(f"Questions from the press: [open an issue]({issue}) on GitHub, and we reply there.")
     L += ["", '<link rel="stylesheet" href="../assets/press.css">', ""]
     return "\n".join(L) + "\n"
 
