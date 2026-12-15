@@ -278,7 +278,9 @@ def select(suites_: list[str] | None = None, keys: list[str] | None = None, trac
                 if subset_ and sc.key not in subset(subset_):
                     raise KeyError(f"{k} is not in the {subset_} subset")
                 if sc not in pool:
-                    raise KeyError(f"{k} is in track {sc.track}, not {track} (use --track {sc.track} or all)")
+                    how = "--live only (or --live also)" if sc.track == "live" else "--live none or --live also"
+                    raise KeyError(f"{k} is in the {sc.track} track, not {track}: on the command line add {how}; "
+                                   f"from Python pass track={sc.track!r} or 'all'")
                 want.append(sc)
             else:
                 want += [s for s in pool if s.suite == k]
