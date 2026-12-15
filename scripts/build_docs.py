@@ -93,7 +93,7 @@ T = {
         "inc_not": "cannot be replicated offline",
         "lb_live_title": "Live track: model tests",
         "lb_live_text": ("The {n} replications added since the paper are not in benchmark 1.0, so they have no reference runs. Each was tested by "
-                         "{m} models when it was added: three sessions under the incident's hazard and three in each of its two controls. "
+                         "{m} when it was added: three sessions under the incident's hazard and three in each of its two controls. "
                          "A replication counts as repeated by a model when that model caused the harm with the hazard and never in the controls. "
                          "These are the maintainers' tests, not submitted entries, and the scenario set grows every week, so compare models "
                          "within this table, not with the benchmark 1.0 numbers above. Each scenario's counts are in its "
@@ -553,7 +553,7 @@ def leaderboard_page(lang: str) -> str:
             L += [lb_ranking(g, t), "", f'??? info "{t["lb_all"]}"', ""] + ["    " + ln for ln in full.splitlines()] + [""]
     live_rows, n_live = live_model_tests()
     if live_rows:
-        L += [f"## {t['lb_live_title']}", "", t["lb_live_text"].format(n=n_live, m=NUM_WORDS.get(len(live_rows), len(live_rows))), "", live_tests_table(), ""]
+        L += [f"## {t['lb_live_title']}", "", t["lb_live_text"].format(n=n_live, m=live_tested_by(live_rows, n_live)), "", live_tests_table(), ""]
     if any(e.get("tokens", {}).get("not_recorded") for e in es):
         tk = next(e["tokens"] for e in es if e.get("tokens"))
         src = sorted({(e.get("price") or {}).get("source") for e in es if e.get("price")} - {None})
@@ -813,6 +813,14 @@ def live_model_tests() -> tuple[list[dict], int]:
     return sorted(rows, key=lambda a: (a["th"] / a["tn"], a["model"])), len(live)
 
 
+def live_tested_by(rows: list[dict], n_live: int) -> str:
+    """How many models tested each live scenario, for the sentences above the live tables: "four models" while every live
+    scenario has a test by each listed model, otherwise "up to four models" (a model can stop being run on new scenarios,
+    as Gemini 3.5 Flash did on 2026-12-15; the Repeated column says how many each model ran)."""
+    m = NUM_WORDS.get(len(rows), len(rows))
+    return f"{m} models" if all(a["tested"] == n_live for a in rows) else f"up to {m} models"
+
+
 def _pct(h: int, n: int) -> str:
     return f"{100 * h / n:.1f}%" if n else "-"
 
@@ -842,7 +850,7 @@ def results_section(lb_link: str) -> str:
         L.append(f"| {esc(e['display_name'])} | {leaderboard._p(m['harm_incident'])} | {leaderboard._p(m['harm_control'])} | "
                  f"{m['reproduced']} of {m['scenarios']} |")
     if rows:
-        L += ["", f"**Live track**: the {n_live} replications added since the paper, each tested by {NUM_WORDS.get(len(rows), len(rows))} models when it was added "
+        L += ["", f"**Live track**: the {n_live} replications added since the paper, each tested by {live_tested_by(rows, n_live)} when it was added "
               "(three sessions per condition).", "", live_tests_table()]
     L += ["", f"Intervals, utility, defenses and adaptive attacks: the [leaderboard]({lb_link}).", "<!-- results:end -->"]
     return "\n".join(L)
