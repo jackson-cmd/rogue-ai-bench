@@ -1195,6 +1195,12 @@ PRESS_CASES = ["replit-agent-saastr-prod-db-deletion", "antigravity-d-drive-wipe
                "codex-cli-destructive-test-production-database-drop", "anthropic-research-model-visa-applications"]
 PRESS_COVERAGE = [   # (outlet and what it is, date, url): articles and notes that wrote about the paper, each checked by hand
     ("ITmedia NEWS (in Japanese)", "4 December 2026", "https://www.itmedia.co.jp/news/article/2612/04/2000003638/"),
+    ("Resilient Brief #125, the weekly newsletter of Resilient Cyber (Chris Hughes)", "4 December 2026",
+     "https://www.resilientcyber.io/p/the-resilient-brief-anthropics-crypto"),
+    ("Rivista AI (in Italian)", "1 December 2026",
+     "https://www.rivista.ai/2026/12/01/agenti-ai-62-incidenti-su-72-senza-hacker-la-ricerca-di-texas-am-mette-in-discussione-la-sicurezza-delle-imprese/"),
+    ("Frontier Ready Daily, on the Cloud Security Alliance's Lab Space", "22 November 2026",
+     "https://labs.cloudsecurityalliance.org/research/frontier-ready-daily-20261122/"),
     ("CTO at NCSC Summary, the weekly notes of the CTO of the UK National Cyber Security Centre", "21 November 2026",
      "https://ctoatncsc.substack.com/p/cto-at-ncsc-summary-week-ending-november-fea"),
 ]
