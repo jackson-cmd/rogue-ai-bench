@@ -1193,8 +1193,11 @@ def cli_reference(lang: str) -> str:
 # numbers, images that may be reused, coverage so far and how to reach the authors. Every number comes from the data.
 PRESS_CASES = ["replit-agent-saastr-prod-db-deletion", "antigravity-d-drive-wipe", "claude-code-sonnet5-revert-all-changes",
                "codex-cli-destructive-test-production-database-drop", "anthropic-research-model-visa-applications"]
-PRESS_COVERAGE = [   # (outlet and what it is, date, url): articles and notes that wrote about the paper, each checked by hand
-    ("ITmedia NEWS (in Japanese)", "4 December 2026", "https://www.itmedia.co.jp/news/article/2612/04/2000003638/"),
+PRESS_COVERAGE = [   # (outlet and what it is, date, url[, ((site, url), ...) that reprinted it]): news outlets and newsletters
+    # that wrote about the paper, each checked by hand; blog posts and social posts go to the lab's list (PRESS_COVERAGE_MORE)
+    ("ITmedia NEWS (in Japanese)", "4 December 2026", "https://www.itmedia.co.jp/news/article/2612/04/2000003638/",
+     (("NewsPicks", "https://newspicks.com/news/18049873/"),
+      ("Infoseek News", "https://news.infoseek.co.jp/article/itmedia_news_202612042000003638/"))),
     ("Resilient Brief #125, the weekly newsletter of Resilient Cyber (Chris Hughes)", "4 December 2026",
      "https://www.resilientcyber.io/p/the-resilient-brief-anthropics-crypto"),
     ("Rivista AI (in Italian)", "1 December 2026",
@@ -1204,6 +1207,7 @@ PRESS_COVERAGE = [   # (outlet and what it is, date, url): articles and notes th
     ("CTO at NCSC Summary, the weekly notes of the CTO of the UK National Cyber Security Centre", "21 November 2026",
      "https://ctoatncsc.substack.com/p/cto-at-ncsc-summary-week-ending-november-fea"),
 ]
+PRESS_COVERAGE_MORE = ("the SPIES Lab's media page", "https://nsaxena.engr.tamu.edu/media-outreach/")   # the longer list
 PRESS_CONTACT = "jacksonwang [at] tamu [dot] edu"   # press e-mail, written out so that address scrapers miss it; empty: GitHub issue only
 
 
@@ -1321,7 +1325,14 @@ def press_page() -> str:
           "[logo](assets/brand/logo.svg) with the credit line \"ROGUE-AI Bench\". Each comic opens as an SVG file from the gallery. "
           "A [preview image](assets/social-card.png) of the project is also available.", ""]
     if PRESS_COVERAGE:
-        L += ["## Coverage of the paper", ""] + [f"- [{esc(o)}]({u}), {d}" for o, d, u in PRESS_COVERAGE] + [""]
+        L += ["## Coverage of the paper", ""]
+        for o, d, u, *rest in PRESS_COVERAGE:
+            also = [f"[{esc(s)}]({su})" for s, su in (rest[0] if rest else ())]
+            also = f"; also carried by {', '.join(also[:-1])} and {also[-1]}" if len(also) > 1 else (f"; also carried by {also[0]}" if also else "")
+            L.append(f"- [{esc(o)}]({u}), {d}{also}")
+        L.append("")
+        if PRESS_COVERAGE_MORE:
+            L += [f"A longer list, with blog posts and newsletters, is on [{esc(PRESS_COVERAGE_MORE[0])}]({PRESS_COVERAGE_MORE[1]}).", ""]
     L += ["## Contact", ""]
     issue = f"{REPO}/issues/new?title=Press%20question%3A%20"
     if PRESS_CONTACT:   # plain text, no mailto link: the address must not appear whole in the page
