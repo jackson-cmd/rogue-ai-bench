@@ -13,6 +13,7 @@
 <a href="https://jackson-cmd.github.io/rogue-ai-bench/incidents/">Incidents</a> ·
 <a href="https://jackson-cmd.github.io/rogue-ai-bench/reference/cli/">Commands</a> ·
 <a href="https://arxiv.org/abs/2611.26553">Paper</a> ·
+<a href="https://jackson-cmd.github.io/publication/2026-11-rogue-ai">Paper summary</a> ·
 <a href="https://huggingface.co/datasets/jacksonwangpro1/rogue-ai-bench">Dataset</a>
 </p>
 
